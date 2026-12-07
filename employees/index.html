@@ -804,14 +804,14 @@ const PH_KEEP = "ncm_ph", PH_FOR = 50 * 60 * 1000;
 (function(){
   try{
     const o = JSON.parse(localStorage.getItem(PH_KEEP) || "{}"), now = Date.now();
-    Object.keys(o).forEach(n => { const x = o[n]; if(x && now - x[0] < PH_FOR && typeof x[1] === "string") PH_LINKS.set(n, { at: x[0], url: Promise.resolve(x[1]) }); });
+    Object.keys(o).forEach(n => { const x = o[n]; if(x && now - x[0] < PH_FOR && typeof x[1] === "string") PH_LINKS.set(n, { at: x[0], v: x[2] || "", url: Promise.resolve(x[1]) }); });
   }catch(e){}
 })();
-function phKeep(urls, at){
+function phKeep(urls, at, vers){
   try{
     const o = JSON.parse(localStorage.getItem(PH_KEEP) || "{}"), now = Date.now();
     Object.keys(o).forEach(n => { if(!o[n] || now - o[n][0] >= PH_FOR) delete o[n]; });
-    Object.keys(urls).forEach(n => { o[n] = [at, urls[n]]; });
+    Object.keys(urls).forEach(n => { o[n] = [at, urls[n], (vers && vers[n]) || ""]; });
     localStorage.setItem(PH_KEEP, JSON.stringify(o));
   }catch(e){}
 }
@@ -820,15 +820,19 @@ function phFill(){
   phBusy = 0;
   const imgs = [].slice.call(document.querySelectorAll("img[data-ph]:not([data-ph-asked])"));
   if(!imgs.length) return;
-  const now = Date.now(), want = [];
-  imgs.forEach(im => { const n = im.getAttribute("data-ph"), had = PH_LINKS.get(n); if(!had || now - had.at > 50 * 60 * 1000) want.push(n); });
+  const now = Date.now(), want = [], vers = {};
+  /* A CARD RENEWED SHOWS AT ONCE (7 December 2026, «اعمل التعديل فى التطبيق»): a photo replaced keeps its name, so a link kept from before
+     showed the old one for up to fifty minutes. Each photo carries what the employee's card is good until (data-ph-v); when that is not
+     what it was when the link was kept, the link is asked for again — a new link, so the new photo. */
+  imgs.forEach(im => { const n = im.getAttribute("data-ph"), v = im.getAttribute("data-ph-v") || "", had = PH_LINKS.get(n); vers[n] = v;
+    if(!had || now - had.at > 50 * 60 * 1000 || (had.v || "") !== v) want.push(n); });
   const ask = [...new Set(want)];
   // a hundred names a call (the gate signs two hundred at the most — a list of 365 employees once showed 530 photos as missing)
   for(let i = 0; i < ask.length; i += 100){
     const part = ask.slice(i, i + 100);
     const p = gatePost({ action:"photo", names: part }).then(r => r.json()).then(o => (o && o.ok && o.urls) || null).catch(() => null);
-    p.then(u => { if(u) phKeep(u, now); });
-    part.forEach(n => PH_LINKS.set(n, { at: now, url: p.then(u => u === null ? undefined : (u[n] || "")) }));
+    p.then(u => { if(u) phKeep(u, now, vers); });
+    part.forEach(n => PH_LINKS.set(n, { at: now, v: vers[n] || "", url: p.then(u => u === null ? undefined : (u[n] || "")) }));
   }
   imgs.forEach(im => {
     const n = im.getAttribute("data-ph");
@@ -1204,9 +1208,9 @@ function NOSHOT(){
 const ICON_SAVE =
   '<svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 4v10.5M7.6 10.6L12 15l4.4-4.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 17.5v1.2A1.3 1.3 0 0 0 5.8 20h12.4a1.3 1.3 0 0 0 1.3-1.3v-1.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
 
-function shotHTML(code, second){
+function shotHTML(code, second, ver){
   if(code === '') return '<figure class="shot">' + NOSHOT() + '</figure>';
-  return '<figure class="shot"><img data-ph="' + esc(code + (second ? '_2' : '') + '.jpg') +
+  return '<figure class="shot"><img data-ph="' + esc(code + (second ? '_2' : '') + '.jpg') + '" data-ph-v="' + esc(ver || '') +
          '" alt="' + esc(t('photoAlt')) + '" loading="lazy" decoding="async" data-zoom></figure>';
 }
 // One control under both photos; it saves the pair.
@@ -1324,7 +1328,7 @@ function recordHTML(emp){
 
     cardExpiry(emp) +
 
-    '<div class="shots">' + shotHTML(code, false) + shotHTML(code, true) +
+    '<div class="shots">' + shotHTML(code, false, emp.id_card_expiry) + shotHTML(code, true, emp.id_card_expiry) +
       downloadHTML(code) +
     '</div>' +
   '</article>';
