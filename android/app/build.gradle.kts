@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.khaledsabry255.permission"
         minSdk = 24
         targetSdk = 35
-        versionCode = 20
-        versionName = "4.3"
+        versionCode = 21
+        versionName = "4.4"
         resourceConfigurations += listOf("en", "ar")
     }
 
@@ -48,4 +48,6 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-ktx:1.9.3")
+    // the quarter-hourly look for a failure on the office PC (Alerts.kt, 8 December 2026)
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }

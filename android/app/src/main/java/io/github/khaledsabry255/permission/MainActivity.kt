@@ -136,6 +136,8 @@ class MainActivity : ComponentActivity() {
         web.webViewClient = Client()
         // Registered before the first load so the page finds it on its first run.
         web.addJavascriptInterface(Bridge(), "NCMAndroid")
+        // the quarter-hourly look for a failure on the office PC goes on (or starts again) whenever the app is opened
+        Alerts.schedule(applicationContext)
 
         // The unlock flag and the language both live in localStorage, so a
         // restored WebView must not start over on the lock screen.
@@ -199,6 +201,24 @@ class MainActivity : ComponentActivity() {
      * writes a .jpg under a name it has cleaned itself.
      */
     private inner class Bridge {
+        /**
+         * The page hands over this phone's device token once app-alerts said this phone is one that is told of a failure on the office
+         * PC (8 December 2026) — or "" when the phone is locked. The token is kept for the quarter-hourly look (see [Alerts]); the
+         * phone is asked once for leave to show notifications (Android 13 and later).
+         */
+        @JavascriptInterface
+        fun alerts(token: String?): Boolean {
+            val ctx = applicationContext
+            if (!Alerts.keep(ctx, token ?: "")) return false
+            if ((token ?: "").isEmpty()) return true
+            Alerts.channel(ctx)
+            Alerts.schedule(ctx)
+            if (Build.VERSION.SDK_INT >= 33 && !Alerts.allowed(ctx)) {
+                runOnUiThread { requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 41) }
+            }
+            return true
+        }
+
         @JavascriptInterface
         fun download(url: String?, fileName: String?): Boolean {
             val uri = Uri.parse(url ?: return false)

@@ -556,6 +556,7 @@ function clearFlag(){
   try{ localStorage.removeItem('ncm_multi_history'); }catch(e){}
   document.cookie = UNLOCK_KEY + '=;max-age=0;path=' + APP_ROOT;
   idbSet(null);
+  try{ if(window.NCMAndroid && typeof NCMAndroid.alerts === 'function') NCMAndroid.alerts(''); }catch(e){}   // a locked phone is told of nothing
 }
 
 /* ============================================================
@@ -676,6 +677,22 @@ function openHome(){
   home.hidden = false;
   pin.blur();          // the PIN is done; let the keyboard go
   arrive(home, '.door', 0);                   // their turns are in the styles
+  alertsOn();
+}
+/* A FAILURE ON THE OFFICE PC, TOLD ON THIS PHONE (8 December 2026): the app (4.4 and later) looks every quarter of an hour by itself — the
+   page only asks app-alerts whether this phone is one that is told, and if it is hands the app this phone's token. Any other phone is
+   never asked for the notifications permission. An older app (no NCMAndroid.alerts) or the browser: nothing happens. */
+const NCM_ALERTS = "https://ljcalgumlodehoulbwtp.supabase.co/functions/v1/app-alerts";
+function alertsOn(){
+  try{
+    if(!window.NCMAndroid || typeof NCMAndroid.alerts !== 'function') return;
+    const token = localStorage.getItem(AUTH_KEY) || '';
+    if(!token) return;
+    fetch(NCM_ALERTS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'state', token }) })
+      .then(r => r.ok ? r.json() : null)
+      .then(o => { if(o && o.ok && o.on) NCMAndroid.alerts(token); })
+      .catch(() => {});
+  }catch(e){}
 }
 // Throws when the PIN is wrong (err.code "wrong"), when the door is shut for a while ("locked"), or when the server cannot be reached
 async function unlockVault(entered){
