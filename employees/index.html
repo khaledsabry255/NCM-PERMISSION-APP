@@ -687,7 +687,7 @@ const I18N = {
     grpPersonal:'البيانات الشخصية', grpWork:'بيانات التوظيف', grpSecurity:'بيانات أمنية',
     nationalId:'الرقم القومي', phone:'رقم الهاتف', address:'العنوان',
     jobTitle:'الوظيفة', department:'القسم', hireDate:'تاريخ التعيين',
-    letterNo:'رقم الخطاب', letterDate:'تاريخ الخطاب', letterCompany:'الشركة', letterNote:'ملاحظات',
+    letterNo:'رقم الخطاب', letterDate:'تاريخ الخطاب', letterCompany:'الشركة', letterNote:'ملاحظات', notes2:'ملاحظات2',
     banReason:'سبب المنع', resignEnd:'انتهاء الاستقالة', notSpecified:'غير محدد',
     idUntil:'البطاقة سارية حتى', idGone:'البطاقة منتهية',
     searchResults:'نتائج البحث', bannedList:'قائمة الممنوعين', expiringList:'تصاريح قرب الانتهاء',
@@ -723,7 +723,7 @@ const I18N = {
     grpPersonal:'PERSONAL DETAILS', grpWork:'EMPLOYMENT DETAILS', grpSecurity:'SECURITY DETAILS',
     nationalId:'National ID', phone:'Phone', address:'Address',
     jobTitle:'Job Title', department:'Department', hireDate:'Hire Date',
-    letterNo:'Letter Number', letterDate:'Letter Date', letterCompany:'Company', letterNote:'Notes',
+    letterNo:'Letter Number', letterDate:'Letter Date', letterCompany:'Company', letterNote:'Notes', notes2:'Notes 2',
     banReason:'Ban Reason', resignEnd:'Resignation Ends', notSpecified:'Not specified',
     idUntil:'Card valid until', idGone:'Card expired',
     searchResults:'Search Results', bannedList:'Banned List', expiringList:'Permits Expiring Soon',
@@ -1308,7 +1308,9 @@ function recordHTML(emp){
     group(t('grpWork'),
       rowHTML(t('jobTitle'), emp.job_title) +
       rowHTML(t('department'), emp.department) +
-      rowHTML(t('hireDate'), fmtDate(emp.hire_date), 'num')
+      rowHTML(t('hireDate'), fmtDate(emp.hire_date), 'num') +
+      // Khaled's second notes column in the employees sheet (17 December 2026)
+      rowHTML(t('notes2'), emp.notes2)
     ) +
     // The ASE letter behind the man's site permit - its number, its date, the
     // company it was issued under and the note ASE keeps beside it - sits
