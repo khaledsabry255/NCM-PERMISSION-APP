@@ -9,7 +9,7 @@
 *.tsv
 *.docx
 
-# Signing keys and tokens live in C:\Users\Security\.ncm-secrets, never here.
+# Signing keys and tokens live in C:\Users\Khaled Sabry\.ncm-secrets, never here.
 *.keystore
 *.jks
 *.p12

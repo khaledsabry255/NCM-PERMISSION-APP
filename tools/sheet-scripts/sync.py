@@ -2,18 +2,18 @@
 """
 Push the desktop workbook to the Google Sheet the site reads.
 
-The sheet is a mirror of C:\\Users\\Security\\Desktop\\work sheet.xlsx - same
+The sheet is a mirror of C:\\Users\\Khaled Sabry\\Desktop\\NCM-PERMISSION-APP\\FOR WORK\\work sheet.xlsx - same
 values, same colours. This script refuses to upload anything it cannot vouch
 for, and never records a push as done unless the sheet actually took it.
 """
 import base64, csv, datetime, hashlib, io, json, os, re, shutil, subprocess, sys, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = r"C:/Users/Security/Desktop/work sheet.xlsx"
+SRC = r"C:/Users/Khaled Sabry/Desktop/NCM-PERMISSION-APP/FOR WORK/work sheet.xlsx"
 WORK = os.path.join(HERE, "upload.xlsx")
 STATE = os.path.join(HERE, "state.json")
 BACKUP = os.path.join(HERE, "backup")
-DESK_BACKUP = r"C:/Users/Security/Desktop/نسخ احتياطية - work sheet"
+DESK_BACKUP = r"C:/Users/Khaled Sabry/Desktop/NCM-PERMISSION-APP/FOR WORK/نسخ احتياطية - work sheet"
 KEEP_BACKUPS = 10          # each copy is ~20 MB, so the folder is capped
 SHEET_ID = "1ZceJtmQMpW7Ky3Ysgz0mDcmE6Uxr600OuO2KOMHJnWE"
 # Only these two are read by the site, so only these two are worth stopping an

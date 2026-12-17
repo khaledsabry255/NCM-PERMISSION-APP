@@ -11,7 +11,7 @@ Google Sheet) و**البحث المتكرر** (بيقرا من الاتنين م
 |---|---|
 | **الريبو** | `khaledsabry255/NCM-PERMISSION-APP` — عام (Public) |
 | **الرابط** | https://khaledsabry255.github.io/NCM-PERMISSION-APP/ |
-| **الفولدر المحلي** | `C:\Users\Security\Desktop\NCM-PERMISSION-APP` |
+| **الفولدر المحلي** | `C:\Users\Khaled Sabry\Desktop\NCM-PERMISSION-APP` |
 | **الـ APK** | https://github.com/khaledsabry255/NCM-PERMISSION-APP/releases/download/latest-apk/NCM-Permission.apk — النسخة **4.1** (كود 18) |
 | **نسخة محلية** | `NCM.apk` في جذر الفولدر — نفس الملف اللي على اللينك (مش في git) |
 
@@ -618,7 +618,7 @@ FOR WORK/سكربتات/ncm-employee-sync/   ← sync.py + backup.py + photos.py
 ### التوقيع — أخطر حاجة في المشروع
 
 > 🚨 **أي APK تتوزّع لازم تتوقّع بالمفتاح الدائم:**
-> `C:\Users\Security\.ncm-secrets\ncm-android-signing.p12` (الباسورد جنبه)، بصمة
+> `C:\Users\Khaled Sabry\.ncm-secrets\ncm-android-signing.p12` (الباسورد جنبه)، بصمة
 > الشهادة SHA-256 `caa0f998c71b9ba1aadd071726c04f44578524a83854ec1d03a669735db15559`.
 > أندرويد **مابيركّبش APK فوق واحدة بمفتاح مختلف** — الطريقة الوحيدة المسح، **والمسح
 > بيضيّع الرقم السري** على الموبايل ده.
@@ -681,7 +681,7 @@ FOR WORK/سكربتات/ncm-employee-sync/   ← sync.py + backup.py + photos.py
 |---|---|---|
 | جداول الإكسل والصور | `FOR WORK/` جوّه فولدر المشروع | ❌ متجاهَل بـ `/FOR WORK/` |
 | سر الـ Apps Script | `FOR WORK/سكربتات/ncm-sheet-sync/secret.txt` | ❌ متجاهَل |
-| مفتاح التوقيع + توكن GitHub + مفتاح Supabase | `C:\Users\Security\.ncm-secrets\` | بره المشروع أصلاً |
+| مفتاح التوقيع + توكن GitHub + مفتاح Supabase | `C:\Users\Khaled Sabry\.ncm-secrets\` | بره المشروع أصلاً |
 
 > 🚨 **الداتا بقت جوّه شجرة الريبو من 5 سبتمبر 2026** (كانت على الديسك توب).
 > الحماية الوحيدة هي سطر `/FOR WORK/` في `.gitignore` — لو اتشال، أول `git add .`

@@ -1,7 +1,7 @@
 # Signing the APK the phones install
 
 Every APK that reaches a phone must carry the **permanent key**:
-`C:\Users\Security\.ncm-secrets\ncm-android-signing.p12` (password in
+`C:\Users\Khaled Sabry\.ncm-secrets\ncm-android-signing.p12` (password in
 `ncm-android-signing-password.txt` beside it), certificate SHA-256
 `caa0f998c71b9ba1aadd071726c04f44578524a83854ec1d03a669735db15559`.
 
@@ -21,7 +21,7 @@ publishes its build to the **`ci-build`** release, never to `latest-apk`.
 2. Download it, then re-sign and verify in one go:
 
    ```
-   python apksign.py ci.apk NCM-x.y.apk C:\Users\Security\.ncm-secrets\ncm-android-signing.p12 C:\Users\Security\.ncm-secrets\ncm-android-signing-password.txt
+   python apksign.py ci.apk NCM-x.y.apk C:\Users\Khaled Sabry\.ncm-secrets\ncm-android-signing.p12 C:\Users\Khaled Sabry\.ncm-secrets\ncm-android-signing-password.txt
    ```
 
    It prints the certificate it signed with and the one it read back, and `OK`.
