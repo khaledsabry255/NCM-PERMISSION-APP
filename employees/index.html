@@ -1365,11 +1365,12 @@ function verdictHTML(v, label, line, side, note){
    small line under it, never a green strip on its own. A ban is a ban for both. */
 function empVerdict(emp){
   const s = statusOf(emp), dl = daysLeft(emp.permit_date), gone = isResigned(emp), ban = s.code === 'BANNED';
+  const word = s.code === 'EXPIRED' ? (isEN() ? 'Expired' : 'منتهي') : s.label;      // the permits card's own word: one line on a narrow phone
   const raw = (emp.permit_date === null || emp.permit_date === undefined) ? '' : String(emp.permit_date).trim();
   const date = fmtDate(emp.permit_date), cd = ban ? '' : (countdownText(dl) || '');
   const side = date ? '<b class="num">' + esc(date) + '</b>' : raw ? '<b class="txt">' + esc(raw) + '</b>' : '';
-  if(gone && !ban) return verdictHTML('left', esc(t('resigned')), esc(t('permitStatus')) + ': ' + esc(s.label), side);
-  return verdictHTML(ban ? 'ban' : { ok:'ok', warn:'soon', bad:'bad' }[s.k] || 'mute', esc(s.label), gone ? esc(t('resigned')) : cd, side);
+  if(gone && !ban) return verdictHTML('left', esc(t('resigned')), (isEN() ? 'Permit: ' : 'التصريح: ') + esc(word), side);
+  return verdictHTML(ban ? 'ban' : { ok:'ok', warn:'soon', bad:'bad' }[s.k] || 'mute', esc(word), gone ? esc(t('resigned')) : cd, side);
 }
 
 function recordHTML(emp){
