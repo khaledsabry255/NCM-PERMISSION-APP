@@ -458,22 +458,33 @@ html[dir="ltr"] .tile{direction:ltr;}
 .rec[data-s="bad"] {--tone:var(--danger);}
 .rec[data-s="mute"]{--tone:var(--neutral);}
 
-/* identity */
-.head{padding:22px 18px 18px;text-align:center;border-bottom:1px solid var(--card-line);}
+/* identity: the face, and beside it the code and the name (22 December 2026) */
+.head{padding:15px 15px 14px;border-bottom:1px solid var(--card-line);}
+.who{display:flex;align-items:center;gap:13px;direction:rtl;}
+.who-t{flex:1;min-width:0;text-align:right;}
+.face{
+  flex:none;position:relative;width:88px;height:112px;border-radius:14px;overflow:hidden;
+  display:flex;align-items:flex-end;justify-content:center;
+  background:var(--tint);border:2px solid #fff;color:#a9bdd4;box-shadow:0 3px 10px rgba(21,101,192,.2);
+}
+.face svg{width:76%;height:76%;}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;cursor:zoom-in;animation:faceIn .35s ease-out;}
+.face img:not([src]){display:none;}
+@keyframes faceIn{from{opacity:0;transform:scale(1.06);}}
 .code{
-  display:inline-flex;align-items:center;gap:7px;margin-bottom:10px;
+  display:inline-flex;align-items:center;gap:7px;margin-bottom:6px;
   font-size:12px;font-weight:800;color:var(--gold);
   background:var(--tint);border:1px solid var(--line-2);
   border-radius:999px;padding:3px 12px;
 }
 .code em{font-style:normal;color:var(--muted);font-size:12px;font-weight:700;}
 .code .num{font-size:13.5px;}
-.nm{font-size:20px;font-weight:800;line-height:1.42;margin:0;color:var(--text);letter-spacing:-.01em;}
+.nm{font-size:20px;font-weight:800;line-height:1.35;margin:0;color:var(--text);letter-spacing:-.01em;}
 .nm-en{
-  font-family:var(--cond);font-weight:800;letter-spacing:.04em;font-size:19px;
-  color:var(--text-2);text-transform:uppercase;direction:ltr;margin:4px 0 0;line-height:1.3;
+  font-family:var(--cond);font-weight:800;letter-spacing:.03em;font-size:17px;
+  color:var(--text-2);text-transform:uppercase;direction:ltr;text-align:right;margin:3px 0 0;line-height:1.25;
 }
-.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;}
+.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin-top:12px;}
 .pill{
   display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;
   padding:5px 13px;border-radius:999px;color:var(--neutral);
@@ -487,19 +498,31 @@ html[dir="ltr"] .tile{direction:ltr;}
 .pill.white{background:#fff;color:var(--text);border-color:var(--line-2);}
 .ic{flex:none;width:13px;height:13px;}
 
-/* permit strip */
-.permit{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding:15px 18px;border-bottom:1px solid var(--card-line);
-  background:color-mix(in srgb, var(--tone) 16%, #ffffff);
+/* THE VERDICT (22 December 2026, «اعمل كلهم ماعدا 4و5»): what the permit says, once, across the top of the card, in the colour of the
+   answer — the same strip on an employee's card and on a permits card. About the permit only: nothing of the ID card belongs here.
+   Banned is darker than expired, with a white line inside it, so the two are never taken for one another. */
+.vd{
+  --vb:#5a6a7b; --vt:#fff;
+  position:relative;display:flex;align-items:center;gap:11px;direction:rtl;
+  padding:13px 15px;background:var(--vb);color:var(--vt);
+  animation:vdIn .34s cubic-bezier(.2,.8,.2,1) backwards;
 }
-.permit-k{font-size:13px;font-weight:800;color:var(--text);}
-.permit-s{font-size:15.5px;font-weight:800;color:var(--tone);margin-top:3px;}
-.permit-c{font-size:14px;color:var(--text);margin-top:5px;font-weight:800;}
-.permit-d{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--tone);line-height:1;letter-spacing:-.02em;}
-.permit-d.na{font-family:var(--sans);font-size:17px;font-weight:800;color:var(--neutral);}
-.track{position:relative;height:4px;border-radius:999px;margin-top:9px;overflow:hidden;background:var(--line);}
-.track span{position:absolute;inset-block:0;inset-inline-start:0;border-radius:999px;background:var(--tone);opacity:.85;}
+@keyframes vdIn{from{opacity:0;transform:translateY(-8px);}}
+.vd[data-v="ok"]  {--vb:#12874f;}
+.vd[data-v="soon"]{--vb:#f4bd3a;--vt:#3a2700;}
+.vd[data-v="bad"] {--vb:#cf3d3d;}
+.vd[data-v="ban"] {--vb:#7a0f12;box-shadow:inset 0 0 0 3px #7a0f12,inset 0 0 0 4.5px rgba(255,255,255,.8);}
+.vd[data-v="left"]{--vb:#33475c;}
+.vd-i{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--vt);color:var(--vb);}
+.vd-i svg{width:21px;height:21px;}
+.vd-m{flex:1;min-width:0;text-align:right;}
+.vd-m b{display:block;font-size:21px;font-weight:900;line-height:1.25;unicode-bidi:plaintext;text-align:right;overflow-wrap:anywhere;}
+.vd-m span.vd-s{display:block;unicode-bidi:plaintext;text-align:right;font-size:14px;font-weight:800;line-height:1.4;}
+.vd-d{flex:none;max-width:46%;text-align:left;}
+.vd-d b{display:block;font-size:19px;font-weight:800;line-height:1.2;}
+.vd-d b.txt{font-size:15px;line-height:1.35;}
+.vd-d small{display:block;font-size:12.5px;font-weight:800;margin-top:2px;unicode-bidi:plaintext;overflow-wrap:anywhere;}
+@media (prefers-reduced-motion:reduce){.vd{animation:none;}}
 
 /* info list — grouped rows, no extra cards */
 .grp{padding:0 14px;}
@@ -1323,50 +1346,56 @@ function cardExpiry(emp){
     '<span class="num">' + esc(shown) + '</span></div>';
 }
 
+/* The verdict strip — word for word the same in the employee card, the permits card and their copies in multi/. */
+function verdictHTML(v, label, line, side, note){
+  const I = {
+    ok:   '<path d="M5 12.6l4.4 4.4L19 7.4"/>',
+    soon: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 2"/>',
+    bad:  '<path d="M7 7l10 10M17 7L7 17"/>',
+    ban:  '<circle cx="12" cy="12" r="8.6"/><path d="M6 6l12 12"/>',
+    left: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9.5"/>',
+    mute: '<path d="M9 9.2a3 3 0 1 1 4.4 2.6c-1 .6-1.4 1.1-1.4 2.2"/><path d="M12 17.6v.1"/>'
+  };
+  return '<div class="vd" data-v="' + v + '"><span class="vd-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    I[v] + '</svg></span><div class="vd-m"><b>' + label + '</b>' + (line ? '<span class="vd-s">' + line + '</span>' : '') + '</div>' +
+    (side || note ? '<div class="vd-d">' + (side || '') + (note ? '<small>' + note + '</small>' : '') + '</div>' : '') + '</div>';
+}
+
+/* What the strip says about this man's permit. One who has left is told as left, whatever his permit still says: his permit is the
+   small line under it, never a green strip on its own. A ban is a ban for both. */
+function empVerdict(emp){
+  const s = statusOf(emp), dl = daysLeft(emp.permit_date), gone = isResigned(emp), ban = s.code === 'BANNED';
+  const raw = (emp.permit_date === null || emp.permit_date === undefined) ? '' : String(emp.permit_date).trim();
+  const date = fmtDate(emp.permit_date), cd = ban ? '' : (countdownText(dl) || '');
+  const side = date ? '<b class="num">' + esc(date) + '</b>' : raw ? '<b class="txt">' + esc(raw) + '</b>' : '';
+  if(gone && !ban) return verdictHTML('left', esc(t('resigned')), esc(t('permitStatus')) + ': ' + esc(s.label), side);
+  return verdictHTML(ban ? 'ban' : { ok:'ok', warn:'soon', bad:'bad' }[s.k] || 'mute', esc(s.label), gone ? esc(t('resigned')) : cd, side);
+}
+
 function recordHTML(emp){
   const s        = statusOf(emp);
   const code     = (emp.emp_code === null || emp.emp_code === undefined) ? '' : String(emp.emp_code).trim();
-  const resigned = isResigned(emp);
   const rEnd     = resignEnd(emp.resignation_end_date);
   const cat      = emp.category === 'blue' ? 'BLUE COLLAR' : emp.category === 'white' ? 'WHITE COLLAR' : null;
-  const dl       = daysLeft(emp.permit_date);
-  const pdate    = fmtDate(emp.permit_date);
-  /* Nine rows carry "غير معروف" where the date belongs, deliberately. A dash
-     told the guard nothing was there; the sheet's own word tells him it was
-     looked at and is not known. Anything that is not a date is shown as
-     written — never invented, never blanked. */
-  const prawTxt  = (emp.permit_date === null || emp.permit_date === undefined)
-                     ? '' : String(emp.permit_date).trim();
-  const cd       = countdownText(dl);
-
-  const bar = (s.k === 'warn' && dl !== null && dl >= 0)
-    ? '<div class="track"><span style="width:' + Math.max(4, Math.round(dl / EXPIRY_WINDOW * 100)) + '%"></span></div>'
-    : '';
 
   const names = '<h2 class="nm">' + esc(emp.full_name || t('noName')) + '</h2>' +
     (emp.full_name_en ? '<p class="nm-en">' + esc(emp.full_name_en) + '</p>' : '');
 
   return '<article class="rec" data-s="' + s.k + '">' +
+    empVerdict(emp) +
     '<div class="head">' +
-      (code ? '<span class="code"><em>' + esc(t('code')) + '</em><span class="num">' + esc(code) + '</span></span>' : '') +
-      names +
+      '<div class="who">' +
+        '<div class="face"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.6"/><path d="M2.6 24c0-5.6 4.2-9 9.4-9s9.4 3.4 9.4 9z"/></svg>' +
+          (code ? '<img data-ph="' + esc(code) + '_p.jpg" data-ph-v="' + esc(emp.id_card_expiry || '') + '" alt="" decoding="async" data-zoom>' : '') + '</div>' +
+        '<div class="who-t">' +
+          (code ? '<span class="code"><em>' + esc(t('code')) + '</em><span class="num">' + esc(code) + '</span></span>' : '') +
+          names +
+        '</div>' +
+      '</div>' +
       '<div class="pills">' +
-        '<span class="pill ' + s.k + '">' + statusIcon(s.k) + esc(s.label) + '</span>' +
-        (resigned ? '<span class="pill bad">' + esc(t('resigned')) + '</span>' : '') +
         (cat ? '<span class="pill ' + emp.category + '">' + cat + '</span>' : '') +
         (code || emp.national_id ? '<span class="pill ok hc-slot" data-hc="' + esc(code ? 'emp:' + code : 'ind:' + String(emp.national_id).trim()) + '"></span>' : '') +
       '</div>' +
-    '</div>' +
-
-    '<div class="permit">' +
-      '<div><div class="permit-k">' + esc(t('permitStatus')) + '</div>' +
-           '<div class="permit-s">' + esc(s.label) + '</div>' +
-           (cd ? '<div class="permit-c">' + cd + '</div>' : '') +
-           bar +
-      '</div>' +
-      (pdate    ? '<div class="permit-d num">' + pdate + '</div>'
-       : prawTxt ? '<div class="permit-d na">' + esc(prawTxt) + '</div>'
-                 : '<div class="permit-d na">—</div>') +
     '</div>' +
 
     group(t('grpPersonal'),

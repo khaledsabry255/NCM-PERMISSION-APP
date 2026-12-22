@@ -306,22 +306,33 @@ html[lang="en"] .row dd.ltr{text-align:right;}
 .rec[data-s="bad"] {--tone:var(--danger);}
 .rec[data-s="mute"]{--tone:var(--neutral);}
 
-/* identity */
-.head{padding:22px 18px 18px;text-align:center;border-bottom:1px solid var(--card-line);}
+/* identity: the face, and beside it the code and the name (22 December 2026) */
+.head{padding:15px 15px 14px;border-bottom:1px solid var(--card-line);}
+.who{display:flex;align-items:center;gap:13px;direction:rtl;}
+.who-t{flex:1;min-width:0;text-align:right;}
+.face{
+  flex:none;position:relative;width:88px;height:112px;border-radius:14px;overflow:hidden;
+  display:flex;align-items:flex-end;justify-content:center;
+  background:var(--tint);border:2px solid #fff;color:#a9bdd4;box-shadow:0 3px 10px rgba(21,101,192,.2);
+}
+.face svg{width:76%;height:76%;}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;cursor:zoom-in;animation:faceIn .35s ease-out;}
+.face img:not([src]){display:none;}
+@keyframes faceIn{from{opacity:0;transform:scale(1.06);}}
 .code{
-  display:inline-flex;align-items:center;gap:7px;margin-bottom:10px;
+  display:inline-flex;align-items:center;gap:7px;margin-bottom:6px;
   font-size:12px;font-weight:800;color:var(--gold);
   background:var(--tint);border:1px solid var(--line-2);
   border-radius:999px;padding:3px 12px;
 }
 .code em{font-style:normal;color:var(--muted);font-size:12px;font-weight:700;}
 .code .num{font-size:13.5px;}
-.nm{font-size:20px;font-weight:800;line-height:1.42;margin:0;color:var(--text);letter-spacing:-.01em;}
+.nm{font-size:20px;font-weight:800;line-height:1.35;margin:0;color:var(--text);letter-spacing:-.01em;}
 .nm-en{
-  font-family:var(--cond);font-weight:800;letter-spacing:.04em;font-size:19px;
-  color:var(--text-2);text-transform:uppercase;direction:ltr;margin:4px 0 0;line-height:1.3;
+  font-family:var(--cond);font-weight:800;letter-spacing:.03em;font-size:17px;
+  color:var(--text-2);text-transform:uppercase;direction:ltr;text-align:right;margin:3px 0 0;line-height:1.25;
 }
-.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;}
+.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin-top:12px;}
 .pill{
   display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;
   padding:5px 13px;border-radius:999px;color:var(--neutral);
@@ -335,19 +346,31 @@ html[lang="en"] .row dd.ltr{text-align:right;}
 .pill.white{background:#fff;color:var(--text);border-color:var(--line-2);}
 .ic{flex:none;width:13px;height:13px;}
 
-/* permit strip */
-.permit{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding:15px 18px;border-bottom:1px solid var(--card-line);
-  background:color-mix(in srgb, var(--tone) 16%, #ffffff);
+/* THE VERDICT (22 December 2026, «اعمل كلهم ماعدا 4و5»): what the permit says, once, across the top of the card, in the colour of the
+   answer — the same strip on an employee's card and on a permits card. About the permit only: nothing of the ID card belongs here.
+   Banned is darker than expired, with a white line inside it, so the two are never taken for one another. */
+.vd{
+  --vb:#5a6a7b; --vt:#fff;
+  position:relative;display:flex;align-items:center;gap:11px;direction:rtl;
+  padding:13px 15px;background:var(--vb);color:var(--vt);
+  animation:vdIn .34s cubic-bezier(.2,.8,.2,1) backwards;
 }
-.permit-k{font-size:13px;font-weight:800;color:var(--text);}
-.permit-s{font-size:15.5px;font-weight:800;color:var(--tone);margin-top:3px;}
-.permit-c{font-size:14px;color:var(--text);margin-top:5px;font-weight:800;}
-.permit-d{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--tone);line-height:1;letter-spacing:-.02em;}
-.permit-d.na{font-family:var(--sans);font-size:17px;font-weight:800;color:var(--neutral);}
-.track{position:relative;height:4px;border-radius:999px;margin-top:9px;overflow:hidden;background:var(--line);}
-.track span{position:absolute;inset-block:0;inset-inline-start:0;border-radius:999px;background:var(--tone);opacity:.85;}
+@keyframes vdIn{from{opacity:0;transform:translateY(-8px);}}
+.vd[data-v="ok"]  {--vb:#12874f;}
+.vd[data-v="soon"]{--vb:#f4bd3a;--vt:#3a2700;}
+.vd[data-v="bad"] {--vb:#cf3d3d;}
+.vd[data-v="ban"] {--vb:#7a0f12;box-shadow:inset 0 0 0 3px #7a0f12,inset 0 0 0 4.5px rgba(255,255,255,.8);}
+.vd[data-v="left"]{--vb:#33475c;}
+.vd-i{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--vt);color:var(--vb);}
+.vd-i svg{width:21px;height:21px;}
+.vd-m{flex:1;min-width:0;text-align:right;}
+.vd-m b{display:block;font-size:21px;font-weight:900;line-height:1.25;unicode-bidi:plaintext;text-align:right;overflow-wrap:anywhere;}
+.vd-m span.vd-s{display:block;unicode-bidi:plaintext;text-align:right;font-size:14px;font-weight:800;line-height:1.4;}
+.vd-d{flex:none;max-width:46%;text-align:left;}
+.vd-d b{display:block;font-size:19px;font-weight:800;line-height:1.2;}
+.vd-d b.txt{font-size:15px;line-height:1.35;}
+.vd-d small{display:block;font-size:12.5px;font-weight:800;margin-top:2px;unicode-bidi:plaintext;overflow-wrap:anywhere;}
+@media (prefers-reduced-motion:reduce){.vd{animation:none;}}
 
 /* info list — grouped rows, no extra cards */
 .grp{padding:0 14px;}
@@ -432,8 +455,8 @@ html[dir="ltr"] .row dd.ltr{text-align:right;}
 
   /* Ported from the sister app: translucent card over the page, and the mono
      face it uses for figures. */
-  --card-glass:rgba(172,188,206,.6);
-  --card-line:#b3c2d4;
+  --card-glass:rgba(182,213,247,.42);
+  --card-line:#c9d9ea;
   --row-bg:rgba(255,255,255,.82);
   --row-line:#c7d3e0;
   --mono:'IBM Plex Mono',ui-monospace,monospace;
@@ -449,8 +472,8 @@ html[dir="ltr"] .row dd.ltr{text-align:right;}
   border:1px solid var(--card-line);
   border-radius:18px;
   overflow:hidden;
-  backdrop-filter:blur(14px) saturate(1.15);
-  -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  backdrop-filter:blur(13px) saturate(1.25);
+  -webkit-backdrop-filter:blur(13px) saturate(1.25);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 6px 18px rgba(21,101,192,.13);
   /* A card arrives: it rises into its place, and when a search brings several
      they come one after another rather than all at once. Backwards-filled, so
@@ -476,31 +499,15 @@ html[dir="ltr"] .row dd.ltr{text-align:right;}
   /* Count badge left, numbered chips right, regardless of interface language. */
   direction:rtl;
 }
-.record-identity{ min-width:0; padding-bottom:13px; border-bottom:1px solid var(--line-soft); }
-.record-name{
-  font-family:'Tajawal',sans-serif;
-  font-weight:900;
-  font-size:21px;
-  color:var(--ink);
-  line-height:1.35;
-  text-align:center;
-  background:#ffffff;
-  border:1px solid var(--edge);
-  border-radius:11px;
-  padding:13px 10px;
-  margin-bottom:8px;
-}
+.record-identity{ min-width:0; padding-bottom:13px; border-bottom:1px solid var(--card-line); text-align:right; direction:rtl; }
+/* the name and the number where an employee's card has them (22 December 2026: one look for both cards) */
+.record-name{ font-family:'Tajawal',sans-serif; font-weight:800; font-size:20px; color:var(--ink); line-height:1.35; }
 .record-subid{
-  text-align:center;
-  font-weight:800;
-  font-size:17px;
-  letter-spacing:.4px;
-  color:var(--ink);
-  background:#ffffff;
-  border:1px solid var(--edge);
-  border-radius:11px;
-  padding:11px;
+  display:inline-flex; margin-top:6px; padding:3px 12px; border-radius:999px;
+  font-weight:800; font-size:15px; letter-spacing:.3px; color:var(--blue);
+  background:#e6eef8; border:1px solid #c0d3ec;
 }
+.record-plate{ font-size:24px; }
 .count-badge{
   /* "2 permits" is a number then a Latin word; inside an RTL box the two are
      separate runs and get laid out right-to-left, reading "permits 2". Let the
@@ -598,45 +605,6 @@ html[dir="ltr"] .row dd.ltr{text-align:right;}
   overflow-wrap:break-word;
 }
 .record-row .v{ color:var(--ink); font-weight:800; flex:1; unicode-bidi:plaintext; text-align:left; }
-
-/* ---- Permit status banner ---- */
-.permit-banner{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:12px 14px;
-  border-radius:11px;
-  border:1.5px solid transparent;
-  margin-bottom:12px;
-  /* Icon + tag stay on the right, the status value on the left, in both languages. */
-  direction:rtl;
-}
-.permit-banner .pb-left{ display:flex; align-items:center; gap:9px; }
-.permit-icon{
-  width:30px; height:30px;
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-shrink:0;
-  color:#fff;
-}
-.permit-banner .pb-tag{ font-size:13px; font-weight:800; }
-.pb-body{ text-align:end; min-width:0; }
-.permit-banner .pb-value{ font-size:17px; font-weight:800; unicode-bidi:plaintext; }
-.permit-banner .pb-extra{ font-size:12px; font-weight:700; opacity:.8; margin-top:3px; }
-
-.pb-ok{ background:var(--ok-bg); border-color:var(--ok-br); color:var(--ok); }
-.pb-ok .permit-icon{ background:var(--ok); }
-.pb-soon{ background:var(--soon-bg); border-color:var(--soon-br); color:var(--soon); }
-.pb-soon .permit-icon{ background:var(--soon); }
-.pb-bad{ background:var(--bad-bg); border-color:var(--bad-br); color:var(--bad); }
-.pb-bad .permit-icon{ background:var(--bad); }
-.pb-ban{ background:var(--ban-bg); border-color:var(--ban-br); color:var(--ban); }
-.pb-ban .permit-icon{ background:var(--ban); }
-.pb-unclear{ background:var(--unclear-bg); border-color:var(--unclear-br); color:var(--unclear); }
-.pb-unclear .permit-icon{ background:var(--unclear); }
 
 .occ-date-box{
   text-align:center;
@@ -1767,50 +1735,56 @@ function cardExpiry(emp){
     '<span class="num">' + esc(shown) + '</span></div>';
 }
 
+/* The verdict strip — word for word the same in the employee card, the permits card and their copies in multi/. */
+function verdictHTML(v, label, line, side, note){
+  const I = {
+    ok:   '<path d="M5 12.6l4.4 4.4L19 7.4"/>',
+    soon: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 2"/>',
+    bad:  '<path d="M7 7l10 10M17 7L7 17"/>',
+    ban:  '<circle cx="12" cy="12" r="8.6"/><path d="M6 6l12 12"/>',
+    left: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9.5"/>',
+    mute: '<path d="M9 9.2a3 3 0 1 1 4.4 2.6c-1 .6-1.4 1.1-1.4 2.2"/><path d="M12 17.6v.1"/>'
+  };
+  return '<div class="vd" data-v="' + v + '"><span class="vd-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    I[v] + '</svg></span><div class="vd-m"><b>' + label + '</b>' + (line ? '<span class="vd-s">' + line + '</span>' : '') + '</div>' +
+    (side || note ? '<div class="vd-d">' + (side || '') + (note ? '<small>' + note + '</small>' : '') + '</div>' : '') + '</div>';
+}
+
+/* What the strip says about this man's permit. One who has left is told as left, whatever his permit still says: his permit is the
+   small line under it, never a green strip on its own. A ban is a ban for both. */
+function empVerdict(emp){
+  const s = statusOf(emp), dl = daysLeft(emp.permit_date), gone = isResigned(emp), ban = s.code === 'BANNED';
+  const raw = (emp.permit_date === null || emp.permit_date === undefined) ? '' : String(emp.permit_date).trim();
+  const date = fmtDate(emp.permit_date), cd = ban ? '' : (countdownText(dl) || '');
+  const side = date ? '<b class="num">' + esc(date) + '</b>' : raw ? '<b class="txt">' + esc(raw) + '</b>' : '';
+  if(gone && !ban) return verdictHTML('left', esc(t('resigned')), esc(t('permitStatus')) + ': ' + esc(s.label), side);
+  return verdictHTML(ban ? 'ban' : { ok:'ok', warn:'soon', bad:'bad' }[s.k] || 'mute', esc(s.label), gone ? esc(t('resigned')) : cd, side);
+}
+
 function recordHTML(emp){
   const s        = statusOf(emp);
   const code     = (emp.emp_code === null || emp.emp_code === undefined) ? '' : String(emp.emp_code).trim();
-  const resigned = isResigned(emp);
   const rEnd     = resignEnd(emp.resignation_end_date);
   const cat      = emp.category === 'blue' ? 'BLUE COLLAR' : emp.category === 'white' ? 'WHITE COLLAR' : null;
-  const dl       = daysLeft(emp.permit_date);
-  const pdate    = fmtDate(emp.permit_date);
-  /* Nine rows carry "غير معروف" where the date belongs, deliberately. A dash
-     told the guard nothing was there; the sheet's own word tells him it was
-     looked at and is not known. Anything that is not a date is shown as
-     written — never invented, never blanked. */
-  const prawTxt  = (emp.permit_date === null || emp.permit_date === undefined)
-                     ? '' : String(emp.permit_date).trim();
-  const cd       = countdownText(dl);
-
-  const bar = (s.k === 'warn' && dl !== null && dl >= 0)
-    ? '<div class="track"><span style="width:' + Math.max(4, Math.round(dl / EXPIRY_WINDOW * 100)) + '%"></span></div>'
-    : '';
 
   const names = '<h2 class="nm">' + esc(emp.full_name || t('noName')) + '</h2>' +
     (emp.full_name_en ? '<p class="nm-en">' + esc(emp.full_name_en) + '</p>' : '');
 
   return '<article class="rec" data-s="' + s.k + '">' +
+    empVerdict(emp) +
     '<div class="head">' +
-      (code ? '<span class="code"><em>' + esc(t('code')) + '</em><span class="num">' + esc(code) + '</span></span>' : '') +
-      names +
+      '<div class="who">' +
+        '<div class="face"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.6"/><path d="M2.6 24c0-5.6 4.2-9 9.4-9s9.4 3.4 9.4 9z"/></svg>' +
+          (code ? '<img data-ph="' + esc(code) + '_p.jpg" data-ph-v="' + esc(emp.id_card_expiry || '') + '" alt="" decoding="async" data-zoom>' : '') + '</div>' +
+        '<div class="who-t">' +
+          (code ? '<span class="code"><em>' + esc(t('code')) + '</em><span class="num">' + esc(code) + '</span></span>' : '') +
+          names +
+        '</div>' +
+      '</div>' +
       '<div class="pills">' +
-        '<span class="pill ' + s.k + '">' + statusIcon(s.k) + esc(s.label) + '</span>' +
-        (resigned ? '<span class="pill bad">' + esc(t('resigned')) + '</span>' : '') +
         (cat ? '<span class="pill ' + emp.category + '">' + cat + '</span>' : '') +
         (code || emp.national_id ? '<span class="pill ok hc-slot" data-hc="' + esc(code ? 'emp:' + code : 'ind:' + String(emp.national_id).trim()) + '"></span>' : '') +
       '</div>' +
-    '</div>' +
-
-    '<div class="permit">' +
-      '<div><div class="permit-k">' + esc(t('permitStatus')) + '</div>' +
-           '<div class="permit-s">' + esc(s.label) + '</div>' +
-           (cd ? '<div class="permit-c">' + cd + '</div>' : '') +
-           bar +
-      '</div>' +
-      (pdate    ? '<div class="permit-d num">' + pdate + '</div>'
-       : prawTxt ? '<div class="permit-d na">' + esc(prawTxt) + '</div>'
-                 : '<div class="permit-d na">—</div>') +
     '</div>' +
 
     group(t('grpPersonal'),
@@ -1945,6 +1919,8 @@ const I18N = {
     fieldMailType:"نوع الإرسال",
     permitPending:"في انتظار الرد",
     permitUndetermined:"غير محدد موقفه حتى الآن",
+    vdOk:"ساري", vdSoon:"قرب الانتهاء", vdGone:"منتهي", vdBan:"ممنوع", vdToday:"ينتهي اليوم",
+    vdLeft:n=>`متبقي ${vdDays(n)}`, vdAgo:n=>`منتهي منذ ${vdDays(n)}`,
     loadErrInd:d=>`حصل خطأ في تحميل بيانات الأفراد (${d}). اتأكد إن فيه اتصال بالإنترنت وجرّب تاني.`,
     loadErrVeh:d=>`حصل خطأ في تحميل بيانات المركبات (${d}). اتأكد إن فيه اتصال بالإنترنت وجرّب تاني.`
   },
@@ -1982,6 +1958,8 @@ const I18N = {
     fieldMailType:"Mail type",
     permitPending:"Awaiting response",
     permitUndetermined:"Status not yet determined",
+    vdOk:"Valid", vdSoon:"Expiring Soon", vdGone:"Expired", vdBan:"Banned", vdToday:"Expires today",
+    vdLeft:n=>`${n} ${n===1 ? "day" : "days"} left`, vdAgo:n=>`Expired ${n} ${n===1 ? "day" : "days"} ago`,
     loadErrInd:d=>`Failed to load the individuals data (${d}). Check your internet connection and try again.`,
     loadErrVeh:d=>`Failed to load the vehicles data (${d}). Check your internet connection and try again.`
   }
@@ -2145,40 +2123,50 @@ function setAseColumns(headerRow){
 }
 const aseValues = cols => indAseColumns.map(col => normalize(cols[col.index]));
 const dayOf = raw => parseDateLoose(raw);
-const PERMIT_ICONS = {
-  "pb-ok": '<path d="M20 6L9 17l-5-5"/>',
-  "pb-soon": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
-  "pb-bad": '<circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/>',
-  "pb-ban": '<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>',
-  "pb-unclear": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7v.3"/><circle cx="12" cy="16.5" r="0.5" fill="currentColor"/>'
-};
+/* The verdict strip — word for word the same in the employee card, the permits card and their copies in multi/. */
+function verdictHTML(v, label, line, side, note){
+  const I = {
+    ok:   '<path d="M5 12.6l4.4 4.4L19 7.4"/>',
+    soon: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 2"/>',
+    bad:  '<path d="M7 7l10 10M17 7L7 17"/>',
+    ban:  '<circle cx="12" cy="12" r="8.6"/><path d="M6 6l12 12"/>',
+    left: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9.5"/>',
+    mute: '<path d="M9 9.2a3 3 0 1 1 4.4 2.6c-1 .6-1.4 1.1-1.4 2.2"/><path d="M12 17.6v.1"/>'
+  };
+  return '<div class="vd" data-v="' + v + '"><span class="vd-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    I[v] + '</svg></span><div class="vd-m"><b>' + label + '</b>' + (line ? '<span class="vd-s">' + line + '</span>' : '') + '</div>' +
+    (side || note ? '<div class="vd-d">' + (side || '') + (note ? '<small>' + note + '</small>' : '') + '</div>' : '') + '</div>';
+}
+function vdDays(n){ return n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n + (n <= 10 ? " أيام" : " يوم"); }
+/* What one permit says, as the strip has it. The word comes from the class the permit was given; a cell that is words and no date says its
+   own words. «منتهي» is said only of a day that has passed. */
+function permitVerdict(raw){
+  const p = classifyPermit(raw), shown = permitDisplay(p), d = p.kind === "raw" ? parseDateLoose(p.raw) : null;
+  const v = { "pb-ok":"ok", "pb-soon":"soon", "pb-bad":"bad", "pb-ban":"ban" }[p.cls] || "mute";
+  if(!d) return v === "ban" ? verdictHTML(v, disp(t("vdBan")), ![t("vdBan"), "منع"].includes(shown.main) ? disp(shown.main) : "") : verdictHTML(v, disp(shown.main), "");
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const days = Math.round((d - now) / 86400000);
+  const word = v === "ban" ? "vdBan" : days < 0 ? "vdGone" : v === "ok" ? "vdOk" : v === "soon" ? "vdSoon" : "";
+  const line = v === "ban" ? "" : t(days < 0 ? "vdAgo" : days ? "vdLeft" : "vdToday", Math.abs(days));
+  return verdictHTML(v, disp(word ? t(word) : shown.note || t("permitTag")), disp(line), `<b class="num">${disp(shown.main)}</b>`, word && shown.note ? disp(shown.note) : "");
+}
 
 function attachOccurrenceSwitcher(card, chipsContainer, sorted, fieldsHtmlFn, flagged){
   const content = document.createElement("div");
   content.className = "occ-content";
+  /* the strip is the card's first line, over the name, and says what the permit now chosen says */
+  const top = document.createElement("div");
+  card.insertBefore(top, card.firstChild);
 
   function renderContent(idx){
     const rec = sorted[idx];
-    const p = classifyPermit(rec.permit);
-    const icon = PERMIT_ICONS[p.cls] || PERMIT_ICONS["pb-unclear"];
-    const shown = permitDisplay(p);
     const sent = splitDateAndNote(rec.day);
 
-    const permitMain = shown.main && /^\d/.test(shown.main) ? dispNum(shown.main) : disp(shown.main);
     const sentMain = sent.date ? dispNum(sent.date) : disp(sent.note || t("notSpecified"));
     const sentNote = sent.date ? sent.note : "";
 
+    top.innerHTML = permitVerdict(rec.permit);
     content.innerHTML = (flagged && rec.temp ? tmpFlagHtml() : "") + `
-      <div class="permit-banner ${p.cls}">
-        <div class="pb-left">
-          <div class="permit-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">${icon}</svg></div>
-          <span class="pb-tag">${disp(t("permitTag"))}</span>
-        </div>
-        <div class="pb-body">
-          <div class="pb-value">${permitMain}</div>
-          ${shown.note ? `<div class="pb-extra">${disp(shown.note)}</div>` : ""}
-        </div>
-      </div>
       <div class="rows-group-title">NCM DATA</div>
       ${fieldsHtmlFn(rec, { sendMain: sentMain, sendNote: sentNote })}
     `;
@@ -2277,7 +2265,7 @@ function renderVehicleCard(g, resultsEl){
       <div class="count-badge">${disp(t("permitCount", sorted.length))}</div>
     </div>
     <div class="record-identity">
-      <div class="record-name" style="margin-bottom:0;">${disp(g.plate)}</div>
+      <div class="record-name record-plate">${disp(g.plate)}</div>
       ${g.tempOnly ? tmpFlagHtml() : ""}
       ${g.tempOnly ? "" : `<div class="hc-slot hc-chip" data-hc="veh:${String(g.plate).replace(/"/g, "")}"></div>`}
       ${g.tempOnly || g.hasTemp ? `<div class="hc-slot hc-chip hc-tmp" data-hc-word="tmp" data-hc="tveh:${String(g.plate).replace(/"/g, "")}"></div>` : ""}
