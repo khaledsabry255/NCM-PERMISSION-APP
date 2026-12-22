@@ -15,9 +15,11 @@ android {
         applicationId = "io.github.khaledsabry255.permission"
         minSdk = 24
         targetSdk = 35
-        versionCode = 21
-        versionName = "4.4"
+        versionCode = 22
+        versionName = "4.5"
         resourceConfigurations += listOf("en", "ar")
+        // the reader of a card's words comes as machine code: phones only
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     buildTypes {
@@ -50,4 +52,6 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     // the quarter-hourly look for a failure on the office PC (Alerts.kt, 8 December 2026)
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // a permit card read by the camera, on the phone itself — the model is in the app (22 December 2026)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }

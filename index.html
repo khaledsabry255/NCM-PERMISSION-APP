@@ -554,6 +554,8 @@ function clearFlag(){
   try{ localStorage.removeItem(UNLOCK_KEY); localStorage.removeItem(AUTH_KEY); }catch(e){}
   // the list search keeps what was searched for on this phone; a locked phone keeps none of it
   try{ localStorage.removeItem('ncm_multi_history'); }catch(e){}
+  // nor the copies kept for when there is no network, nor the photos' links (22 December 2026)
+  try{ Object.keys(localStorage).forEach(k => { if(/^ncm_(sheet:|ph$|idph$)/.test(k)) localStorage.removeItem(k); }); }catch(e){}
   document.cookie = UNLOCK_KEY + '=;max-age=0;path=' + APP_ROOT;
   idbSet(null);
   try{ if(window.NCMAndroid && typeof NCMAndroid.alerts === 'function') NCMAndroid.alerts(''); }catch(e){}   // a locked phone is told of nothing

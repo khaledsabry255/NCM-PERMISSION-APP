@@ -25,9 +25,16 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import org.json.JSONObject
+import java.io.File
 
 /** The site the app is a window onto. Trailing slash matters: it is the scope. */
 // The merged app: one PIN, then a home screen with both systems behind it.
@@ -55,6 +62,31 @@ class MainActivity : ComponentActivity() {
     /** True once the page has something on the screen. The system's starting
      *  window is held up until then — see the listener in [onCreate]. */
     private var pageShowing = false
+
+    /**
+     * A permit card read by the camera (22 December 2026). The phone's own camera takes the photo into this app's cache; its words are read
+     * here, on the phone, by the model the app carries; the photo is deleted whatever came of it, and the page is handed the words.
+     */
+    private val shotFile by lazy { File(File(cacheDir, "scan").apply { mkdirs() }, "card.jpg") }
+    private val camera = registerForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
+        if (!taken) { shotFile.delete(); answerScan(null); return@registerForActivityResult }
+        try {
+            val reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+            reader.process(InputImage.fromFilePath(this, Uri.fromFile(shotFile)))
+                .addOnSuccessListener { answerScan(it.text) }
+                .addOnFailureListener { answerScan("") }
+                .addOnCompleteListener { shotFile.delete(); reader.close() }
+        } catch (e: Exception) {
+            shotFile.delete()
+            answerScan("")
+        }
+    }
+
+    private fun answerScan(text: String?) {
+        if (isDestroyed) return
+        val word = if (text == null) "null" else JSONObject.quote(text)
+        web.evaluateJavascript("window.ncmScan && window.ncmScan($word)", null)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -215,6 +247,20 @@ class MainActivity : ComponentActivity() {
             Alerts.schedule(ctx)
             if (Build.VERSION.SDK_INT >= 33 && !Alerts.allowed(ctx)) {
                 runOnUiThread { requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 41) }
+            }
+            return true
+        }
+
+        /** The page's camera button: true when the camera is being opened. The answer comes to window.ncmScan. */
+        @JavascriptInterface
+        fun scan(): Boolean {
+            runOnUiThread {
+                try {
+                    shotFile.delete()
+                    camera.launch(FileProvider.getUriForFile(this@MainActivity, "$packageName.scan", shotFile))
+                } catch (e: Exception) {
+                    answerScan("")
+                }
             }
             return true
         }
