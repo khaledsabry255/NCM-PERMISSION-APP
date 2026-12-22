@@ -498,13 +498,13 @@ html[dir="ltr"] .tile{direction:ltr;}
 .pill.white{background:#fff;color:var(--text);border-color:var(--line-2);}
 .ic{flex:none;width:13px;height:13px;}
 
-/* THE VERDICT (22 December 2026, «اعمل كلهم ماعدا 4و5»): what the permit says, once, across the top of the card, in the colour of the
-   answer — the same strip on an employee's card and on a permits card. About the permit only: nothing of the ID card belongs here.
+/* THE VERDICT (22 December 2026, «اعمل كلهم ماعدا 4و5»): what the permit says, once, in the colour of the answer, under the name and
+   over the details (he moved it there from the top of the card the same day) — the same strip on an employee's card and on a permits card. About the permit only: nothing of the ID card belongs here.
    Banned is darker than expired, with a white line inside it, so the two are never taken for one another. */
 .vd{
   --vb:#5a6a7b; --vt:#fff;
-  position:relative;display:flex;align-items:center;gap:11px;direction:rtl;
-  padding:13px 15px;background:var(--vb);color:var(--vt);
+  position:relative;display:flex;align-items:center;gap:9px;direction:rtl;
+  margin:13px 14px 0;border-radius:12px;padding:12px 13px;background:var(--vb);color:var(--vt);
   animation:vdIn .34s cubic-bezier(.2,.8,.2,1) backwards;
 }
 @keyframes vdIn{from{opacity:0;transform:translateY(-8px);}}
@@ -516,10 +516,10 @@ html[dir="ltr"] .tile{direction:ltr;}
 .vd-i{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--vt);color:var(--vb);}
 .vd-i svg{width:21px;height:21px;}
 .vd-m{flex:1;min-width:0;text-align:right;}
-.vd-m b{display:block;font-size:21px;font-weight:900;line-height:1.25;unicode-bidi:plaintext;text-align:right;overflow-wrap:anywhere;}
+.vd-m b{display:block;font-size:19px;font-weight:900;line-height:1.25;unicode-bidi:plaintext;text-align:right;overflow-wrap:anywhere;}
 .vd-m span.vd-s{display:block;unicode-bidi:plaintext;text-align:right;font-size:14px;font-weight:800;line-height:1.4;}
 .vd-d{flex:none;max-width:46%;text-align:left;}
-.vd-d b{display:block;font-size:19px;font-weight:800;line-height:1.2;}
+.vd-d b{display:block;font-size:17px;font-weight:800;line-height:1.2;}
 .vd-d b.txt{font-size:15px;line-height:1.35;}
 .vd-d small{display:block;font-size:12.5px;font-weight:800;margin-top:2px;unicode-bidi:plaintext;overflow-wrap:anywhere;}
 @media (prefers-reduced-motion:reduce){.vd{animation:none;}}
@@ -1382,7 +1382,6 @@ function recordHTML(emp){
     (emp.full_name_en ? '<p class="nm-en">' + esc(emp.full_name_en) + '</p>' : '');
 
   return '<article class="rec" data-s="' + s.k + '">' +
-    empVerdict(emp) +
     '<div class="head">' +
       '<div class="who">' +
         '<div class="face"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.6"/><path d="M2.6 24c0-5.6 4.2-9 9.4-9s9.4 3.4 9.4 9z"/></svg>' +
@@ -1398,6 +1397,7 @@ function recordHTML(emp){
       '</div>' +
     '</div>' +
 
+    empVerdict(emp) +
     group(t('grpPersonal'),
       rowHTML(t('nationalId'), emp.national_id, 'num') +
       rowHTML(t('phone'), fmtPhone(emp.phone), 'num') +
