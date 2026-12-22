@@ -1594,8 +1594,16 @@ function resignEnd(v){
   return {text: raw === 'غير محدد' ? t('notSpecified') : raw, cls:'warn'};
 }
 
+// «حالة التصريح» as the sheet's words mean it (22 December 2026): any word with «منع» in it
+// (منع موبيل · منع هيئة …) is 'ممنوع', and «سارى» is 'ساري'.
+function pstOf(v){
+  const s = String(v || '').trim(), f = s.replace(/[ىئ]/g, 'ي').replace(/[\u064B-\u0652]/g, '').replace(/\s+/g, '');
+  if(/منع|ممنوع/.test(f)) return 'ممنوع';
+  if(f === 'ساري') return 'ساري';
+  return s;
+}
 function statusOf(emp){
-  const raw = (emp && emp.permit_status ? String(emp.permit_status) : '').trim();
+  const raw = pstOf(emp && emp.permit_status);
   const dl  = daysLeft(emp && emp.permit_date);
 
   // The raw values below are the ones stored in the database and are

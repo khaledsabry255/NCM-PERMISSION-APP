@@ -958,7 +958,7 @@ async function openGroup(pick, title, tone, empty){
 const GROUPS = {
   active:   () => [r => !isResigned(r),                        'listActive',   ''],
   resigned: () => [r =>  isResigned(r),                        'listResigned', 'mute'],
-  banned:   () => [r => !isResigned(r) && (r.permit_status || '').trim() === 'ممنوع',
+  banned:   () => [r => !isResigned(r) && pstOf(r.permit_status) === 'ممنوع',
                                                                'bannedList',   'alert'],
   expiring: () => [r => !isResigned(r) && statusOf(r).code === 'EXPIRING',
                                                                'expiringList', 'warn',
@@ -992,7 +992,7 @@ function isForeign(r){
   return !(id.length === 14 && /^[0-9]+$/.test(id));
 }
 function worksHere(r){
-  return !isResigned(r) && (r.permit_status || '').trim() !== 'ممنوع';
+  return !isResigned(r) && pstOf(r.permit_status) !== 'ممنوع';
 }
 /* How a person's ID card stands: 'gone', 'soon', or '' for fine or unknown.
    The tile counts with this and the list picks with it, so the figure on the
@@ -1149,8 +1149,16 @@ function resignEnd(v){
   return {text: raw === 'غير محدد' ? t('notSpecified') : raw, cls:'warn'};
 }
 
+// «حالة التصريح» as the sheet's words mean it (22 December 2026): any word with «منع» in it
+// (منع موبيل · منع هيئة …) is 'ممنوع', and «سارى» is 'ساري'.
+function pstOf(v){
+  const s = String(v || '').trim(), f = s.replace(/[ىئ]/g, 'ي').replace(/[\u064B-\u0652]/g, '').replace(/\s+/g, '');
+  if(/منع|ممنوع/.test(f)) return 'ممنوع';
+  if(f === 'ساري') return 'ساري';
+  return s;
+}
 function statusOf(emp){
-  const raw = (emp && emp.permit_status ? String(emp.permit_status) : '').trim();
+  const raw = pstOf(emp && emp.permit_status);
   const dl  = daysLeft(emp && emp.permit_date);
 
   // The raw values below are the ones stored in the database and are
@@ -1691,7 +1699,7 @@ async function loadStats(){
 
       if(isResigned(r)){ resigned++; return; }
       active++;
-      const raw = (r.permit_status || '').trim();
+      const raw = pstOf(r.permit_status);
       if(raw === 'ممنوع'){ banned++; return; }
       // worksHere() is the same test openJob lists by, so a tile's number and
       // the people behind it cannot drift apart. Anyone who resigns or is
