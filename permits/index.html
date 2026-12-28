@@ -611,6 +611,7 @@ body.unlocked #app-root{ display:block; }
 .idph-zoom{ position:fixed; inset:0; z-index:999; background:rgba(0,0,0,.92); display:flex; align-items:center; justify-content:center; padding:14px; }
 .idph-zoom img{ max-width:100%; max-height:100%; border-radius:8px; }
 .hc-slot:empty{display:none !important;}
+.hc-slot.hc-slot.hc-wait{color:#b45309;background:#fff1dc;border-color:#f5b971;}
 .hc-chip.hc-pulled,.hc-chip.hc-lost{color:#b42318;background:#fde8e8;border-color:#f3a5a5;}
 .hc-chip.hc-dead{color:#475467;background:#eef1f5;border-color:#cfd6df;}
 .hc-chip{display:inline-flex;align-items:center;margin-top:8px;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;
@@ -2177,14 +2178,16 @@ if("serviceWorker" in navigator){
   // what became of his card when he holds none (13 November 2026: «اى كارت مسحوب معدوم مفقود تظهر فى كروت الناس وعلى التطبيق برضو»)
   const stWord = (st, tmp) => {
     const en = /^en/i.test(document.documentElement.lang || "");
-    const w = { pulled: en ? "Card taken back" : "كارت مسحوب", dead: en ? "Card destroyed" : "كارت اتعدم", lost: en ? "Card lost" : "كارت مفقود" }[st] || "";
+    const w = { pulled: en ? "Card taken back" : "كارت مسحوب", dead: en ? "Card destroyed" : "كارت اتعدم", lost: en ? "Card lost" : "كارت مفقود",
+      // printed, not handed over yet (28 December 2026)
+      wait: en ? "Card not handed over yet" : "كارت لسه ماتسلمش" }[st] || "";
     return w && tmp ? (en ? w.replace("Card", "Temporary card") : w.replace("كارت", "كارت مؤقت")) : w;
   };
   function ask(keys){
     const p = fetch(FN, { method:"POST", headers: { "Content-Type":"application/json" },
         body: JSON.stringify({ action:"card_app", token: gateToken(), items: keys.map(k => ({ kind: k.slice(0, k.indexOf(":")), key: k.slice(k.indexOf(":") + 1) })) }) })
       .then(r => r.json()).then(o => o && o.ok && Array.isArray(o.has) ? o : { has: [], st: [] }).catch(() => ({ has: [], st: [] }));
-    keys.forEach((k, i) => known.set(k, { at: Date.now(), v: p.then(o => ({ yes: o.has[i] === true, st: (o.st || [])[i] || "" })) }));
+    keys.forEach((k, i) => known.set(k, { at: Date.now(), v: p.then(o => ({ yes: o.has[i] === true, st: (o.wait || [])[i] === true ? "wait" : (o.st || [])[i] || "" })) }));
   }
   function paint(){
     busy = 0;
