@@ -1130,7 +1130,8 @@ function foldArabic(s){
     .replace(/[ىئ]/g,"ي")
     .replace(/ة/g,"ه")
     .replace(/ؤ/g,"و")
-    .replace(/\s+/g,"");
+    .replace(/\s+/g,"")
+    .toLowerCase();                       // a chassis number typed in small letters (28 December 2026)
 }
 
 const BAN_WORDS = ["منع"];
