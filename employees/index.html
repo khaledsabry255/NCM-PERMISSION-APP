@@ -583,6 +583,25 @@ html[dir="ltr"] .row dd.ltr{text-align:right;}
 .hc-slot.hc-slot.hc-dead{color:#475467;background:#eef1f5;border-color:#cfd6df;}
 .hc-chip{display:inline-flex;align-items:center;margin-top:8px;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;
   color:#12874f;background:#dff3e7;border:1px solid #8fd3ae;}
+/* ---- a touch copies it, a touch calls it (29 December 2026) ---- */
+[data-copy]{cursor:pointer;transition:transform .15s ease;-webkit-tap-highlight-color:transparent;}
+[data-copy]:active,.tel:active{transform:scale(.96);}
+.cp-ic{width:14px;height:14px;flex:none;opacity:.55;vertical-align:-2px;margin-inline-start:7px;}
+.code .cp-ic{margin-inline-start:0;}
+.record-subid .cp-ic{align-self:center;}
+.tel{
+  display:inline-flex;align-items:center;gap:7px;margin:-5px 0;padding:4px 12px;border-radius:999px;direction:ltr;
+  background:#e3f4e8;border:1px solid #a9d6b7;color:#17703a;text-decoration:none;transition:transform .15s ease;
+}
+.tel svg{width:15px;height:15px;flex:none;}
+.cp-tip{
+  position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-100%);
+  background:#17703a;color:#fff;font-weight:800;font-size:13px;padding:5px 13px;border-radius:999px;
+  box-shadow:0 4px 14px rgba(11,17,20,.22);animation:cpIn .26s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.cp-tip.no{background:#b3261e;}
+@keyframes cpIn{from{opacity:0;transform:translate(-50%,-55%) scale(.9);}}
+@media (prefers-reduced-motion:reduce){.cp-tip{animation:none;}}
 </style>
 </head>
 <body>
@@ -1328,6 +1347,21 @@ function rowHTML(label, value, cls){
          '<dd class="' + (cls || '') + '">' + esc(value) + '</dd></div>';
 }
 
+// the national id: a touch on its line copies it. The phone: a touch on the number calls it — a number that is not a whole one stays words.
+const ICON_COPY = '<svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M5.5 15H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5h8.5A1.5 1.5 0 0 1 15 5v.5"/></svg>';
+function idRowHTML(label, value){
+  const v = String(value === null || value === undefined ? '' : value).trim();
+  if(!v) return '';
+  return '<div class="row" role="button" data-copy="' + esc(v) + '"><dt>' + label + '</dt><dd class="num">' + esc(v) + ICON_COPY + '</dd></div>';
+}
+function telRowHTML(label, shown){
+  const to = /^01[0125]\d{8}$/.test(shown || '') ? shown : /^79\d{9}$/.test(shown || '') ? '+' + shown : '';
+  if(!to) return rowHTML(label, shown, 'num');
+  return '<div class="row"><dt>' + label + '</dt><dd class="num"><a class="tel" href="tel:' + to + '">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 3.8h3l1.6 4.2-2 1.5a12 12 0 0 0 5.7 5.7l1.5-2 4.2 1.6v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.2 6a2 2 0 0 1 2-2.2z"/></svg>' +
+    esc(shown) + '</a></dd></div>';
+}
+
 function statusIcon(k){
   if(k === 'ok')   return '<svg class="ic" viewBox="0 0 24 24" fill="none"><path d="M5 12.6l4.4 4.4L19 7.4" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   if(k === 'warn') return '<svg class="ic" viewBox="0 0 24 24" fill="none"><path d="M12 7.6V13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="currentColor"/></svg>';
@@ -1391,7 +1425,7 @@ function recordHTML(emp){
         '<div class="face"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.6"/><path d="M2.6 24c0-5.6 4.2-9 9.4-9s9.4 3.4 9.4 9z"/></svg>' +
           (code ? '<img data-ph="' + esc(code) + '_p.jpg" data-ph-v="' + esc(emp.id_card_expiry || '') + '" alt="" decoding="async" data-zoom>' : '') + '</div>' +
         '<div class="who-t">' +
-          (code ? '<span class="code"><em>' + esc(t('code')) + '</em><span class="num">' + esc(code) + '</span></span>' : '') +
+          (code ? '<span class="code" role="button" data-copy="' + esc(code) + '"><em>' + esc(t('code')) + '</em><span class="num">' + esc(code) + '</span>' + ICON_COPY + '</span>' : '') +
           names +
         '</div>' +
       '</div>' +
@@ -1403,8 +1437,8 @@ function recordHTML(emp){
 
     empVerdict(emp) +
     group(t('grpPersonal'),
-      rowHTML(t('nationalId'), emp.national_id, 'num') +
-      rowHTML(t('phone'), fmtPhone(emp.phone), 'num') +
+      idRowHTML(t('nationalId'), emp.national_id) +
+      telRowHTML(t('phone'), fmtPhone(emp.phone)) +
       rowHTML(t('address'), emp.address)
     ) +
     group(t('grpWork'),
@@ -2125,6 +2159,36 @@ if(!key){
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => navigator.serviceWorker.register('../service-worker.js').catch(()=>{}));
 }
+
+/* A TOUCH COPIES IT (29 December 2026): whatever carries data-copy — a code, a national id — goes to the clipboard, and a word above it says
+   so. The old way of copying first: the app's WebView refuses the new one on some phones. */
+function copyText(v){
+  const a = document.createElement("textarea"), had = document.activeElement;
+  a.value = v; a.readOnly = true; a.setAttribute("inputmode", "none");
+  a.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+  document.body.appendChild(a);
+  a.focus({ preventScroll:true }); a.setSelectionRange(0, v.length);
+  let ok = false;
+  try{ ok = document.execCommand("copy"); }catch(e){}
+  a.remove();
+  if(had && had !== document.body && had.focus && !/^(INPUT|TEXTAREA)$/.test(had.tagName)) had.focus({ preventScroll:true });
+  if(ok) return Promise.resolve(true);
+  try{ return navigator.clipboard.writeText(v).then(() => true, () => false); }catch(e){ return Promise.resolve(false); }
+}
+function copyTip(el, words, bad){
+  document.querySelectorAll(".cp-tip").forEach(x => x.remove());
+  const r = el.getBoundingClientRect(), tip = document.createElement("div");
+  tip.className = "cp-tip" + (bad ? " no" : ""); tip.setAttribute("role", "status"); tip.textContent = words;
+  tip.style.left = (r.left + r.width / 2) + "px"; tip.style.top = Math.max(40, r.top - 6) + "px";
+  document.body.appendChild(tip);
+  setTimeout(() => tip.remove(), 1500);
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest("[data-copy]");
+  if(!el) return;
+  const en = /^en/i.test(document.documentElement.lang || "");
+  copyText(el.getAttribute("data-copy")).then(ok => copyTip(el, ok ? (en ? "Copied" : "اتنسخ") : (en ? "Could not copy" : "ماتنسخش"), !ok));
+});
 
 /* «حاصل على كارت» (asked for, 6 November 2026: «ممكن تخلى حاصل على كارت تظهر فى التطبيق التانى برضو»): on the card of a man or a vehicle
    with one of NCM SYSTEM's printed permit cards handed over to it and not taken back. Every slot drawn with data-hc ("ind:<id>" ·

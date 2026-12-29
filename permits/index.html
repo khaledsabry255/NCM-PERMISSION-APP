@@ -318,7 +318,7 @@ body.search-mode .tabs{ margin:10px 0; }
    fingertip and fades. --rx/--ry are set by the script at each touch, the same
    ring the boxes in the other two systems draw. */
 .tab-btn, .occ-chip, .search-go, .refresh-btn, .rc, .recent-x{ position:relative; overflow:hidden; }
-.tab-btn::after, .occ-chip::after, .search-go::after, .refresh-btn::after, .rc::after, .recent-x::after{
+.tab-btn::after, .occ-chip::after, .search-go::after, .refresh-btn::after, .rc::after, .recent-x::after, .exp-send::after{
   content:""; position:absolute; left:var(--rx,50%); top:var(--ry,50%);
   width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%;
   background:var(--blue); opacity:0; transform:scale(0); pointer-events:none;
@@ -652,6 +652,13 @@ body.exp-mode .searchrow{ display:none; }
 .exp-span .exp-n{ font-family:var(--mono); font-weight:700; background:var(--tint); border-radius:8px; padding:1px 7px; }
 .exp-span.active{ background:var(--soon-bg); border-color:var(--soon-br); color:var(--soon); }
 .exp-span.active .exp-n{ background:var(--soon); color:#fff; }
+.exp-send{
+  position:relative; overflow:hidden; width:100%; margin-top:9px; padding:11px 10px; border-radius:11px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:8px; font-family:inherit; font-size:14px; font-weight:800;
+  background:#e3f4e8; border:1px solid #a9d6b7; color:#17703a; animation:recordIn .42s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.exp-send:active{ transform:scale(.975); }
+@media (prefers-reduced-motion: reduce){ .exp-send{ animation:none; } }
 .exp-co{ padding:0 0 6px; }
 .exp-co-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 15px 8px; }
 .exp-co-name{ font-weight:800; font-size:14.5px; color:var(--ink); }
@@ -669,6 +676,25 @@ body.exp-mode .searchrow{ display:none; }
 .exp-date{ font-family:var(--mono); font-weight:700; font-size:12.5px; direction:ltr; }
 .exp-left{ font-size:11.5px; font-weight:800; color:var(--soon); background:var(--soon-bg); border-radius:8px; padding:1px 7px; }
 .exp-row.near .exp-left{ color:var(--bad); background:var(--bad-bg); }
+/* ---- a touch copies it, a touch calls it (29 December 2026) ---- */
+[data-copy]{cursor:pointer;transition:transform .15s ease;-webkit-tap-highlight-color:transparent;}
+[data-copy]:active,.tel:active{transform:scale(.96);}
+.cp-ic{width:14px;height:14px;flex:none;opacity:.55;vertical-align:-2px;margin-inline-start:7px;}
+.code .cp-ic{margin-inline-start:0;}
+.record-subid .cp-ic{align-self:center;}
+.tel{
+  display:inline-flex;align-items:center;gap:7px;margin:-5px 0;padding:4px 12px;border-radius:999px;direction:ltr;
+  background:#e3f4e8;border:1px solid #a9d6b7;color:#17703a;text-decoration:none;transition:transform .15s ease;
+}
+.tel svg{width:15px;height:15px;flex:none;}
+.cp-tip{
+  position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-100%);
+  background:#17703a;color:#fff;font-weight:800;font-size:13px;padding:5px 13px;border-radius:999px;
+  box-shadow:0 4px 14px rgba(11,17,20,.22);animation:cpIn .26s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.cp-tip.no{background:#b3261e;}
+@keyframes cpIn{from{opacity:0;transform:translate(-50%,-55%) scale(.9);}}
+@media (prefers-reduced-motion:reduce){.cp-tip{animation:none;}}
 </style>
 </head>
 <body>
@@ -750,6 +776,10 @@ body.exp-mode .searchrow{ display:none; }
       <button type="button" class="exp-span active" data-span="7"><span data-i18n="exp7">خلال 7 أيام</span><span class="exp-n">0</span></button>
       <button type="button" class="exp-span" data-span="30"><span data-i18n="exp30">خلال 30 يوم</span><span class="exp-n">0</span></button>
     </div>
+    <button type="button" class="exp-send" id="exp-send" style="display:none">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.6 18-3.9-7.5L3 9.6z"/></svg>
+      <span data-i18n="expSend">ابعت القايمة على واتساب</span>
+    </button>
     <div class="results" id="exp-results"></div>
   </section>
 
@@ -810,6 +840,8 @@ const I18N = {
     vdLeft:n=>`متبقي ${vdDays(n)}`, vdAgo:n=>`منتهي منذ ${vdDays(n)}`,
     expTitle:"التصاريح اللي قربت تنتهي",
     exp7:"خلال 7 أيام", exp30:"خلال 30 يوم",
+    expSend:"ابعت القايمة على واتساب", expMsg:n=>`تصاريح بتنتهي خلال ${n} ${n<=10 ? "أيام" : "يوم"}`, expMsgN:n=>`العدد ${n}`,
+    expNoWa:"واتساب مافتحش — القايمة اتنسخت", expNoWa2:"واتساب مافتحش",
     expInd:"فرد", expVeh:"مركبة", expTemp:"مؤقت",
     expToday:"بينتهي النهارده", expTomorrow:"بينتهي بكرة",
     expLeft:n=>`باقي ${n} ${n<=10 ? "أيام" : "يوم"}`,
@@ -861,6 +893,8 @@ const I18N = {
     vdLeft:n=>`${n} ${n===1 ? "day" : "days"} left`, vdAgo:n=>`Expired ${n} ${n===1 ? "day" : "days"} ago`,
     expTitle:"Permits ending soon",
     exp7:"Within 7 days", exp30:"Within 30 days",
+    expSend:"Send the list by WhatsApp", expMsg:n=>`Permits ending within ${n} days`, expMsgN:n=>`Total ${n}`,
+    expNoWa:"WhatsApp did not open — list copied", expNoWa2:"WhatsApp did not open",
     expInd:"Individual", expVeh:"Vehicle", expTemp:"Temporary",
     expToday:"Ends today", expTomorrow:"Ends tomorrow",
     expLeft:n=>`${n} days left`,
@@ -1294,6 +1328,7 @@ function escapeHtml(str){
 function disp(str){ return escapeHtml(toLatinDigits(String(str))); }
 
 /** Wrap a value that is mostly digits so it always reads left-to-right. */
+const ICON_COPY = '<svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M5.5 15H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5h8.5A1.5 1.5 0 0 1 15 5v.5"/></svg>';      // a touch on the number copies it
 function dispNum(str){ return `<span class="num">${disp(str)}</span>`; }
 
 /* ======================= Individuals ======================= */
@@ -1662,7 +1697,7 @@ function searchIndividuals(query){
       </div>
       <div class="record-identity">
         <div class="record-name">${disp(g.name || t("noName"))}</div>
-        <div class="record-subid">${g.nationalId ? dispNum(g.nationalId) : disp(t("noId"))}</div>
+        <div class="record-subid"${g.nationalId ? ` role="button" data-copy="${String(g.nationalId).trim().replace(/"/g, "&quot;")}"` : ""}>${g.nationalId ? dispNum(g.nationalId) + ICON_COPY : disp(t("noId"))}</div>
         ${g.tempOnly ? tmpFlagHtml() : ""}
         ${g.nationalId && !g.tempOnly ? `<div class="hc-slot hc-chip" data-hc="ind:${String(g.nationalId).replace(/"/g, "")}"></div>` : ""}
         ${g.nationalId && (g.tempOnly || g.hasTemp) ? `<div class="hc-slot hc-chip hc-tmp" data-hc-word="tmp" data-hc="tind:${String(g.nationalId).replace(/"/g, "")}"></div>` : ""}
@@ -2058,7 +2093,8 @@ function expiringItems(){
     if(left < 0 || left > max) return;
     out.push({ kind, label, find, sub:sub(c.rec), company:company(c.rec) || t("notSpecified"), end:c.end, left, temp:c.temp });
   };
-  if(individualsGroups) individualsGroups.forEach(g => add("ind", g, g.name || t("noName"), g.nationalId || g.name, r => r.job, r => r.sender));
+  // whoever resigned renews nothing (29 December 2026)
+  if(individualsGroups) individualsGroups.forEach(g => hasLeft(g) || add("ind", g, g.name || t("noName"), g.nationalId || g.name, r => r.job, r => r.sender));
   if(vehiclesGroups) vehiclesGroups.forEach(g => add("veh", g, g.plate, g.plate, r => r.type, r => r.owner));
   return out;
 }
@@ -2066,6 +2102,13 @@ function expDayWord(left){
   if(left === 0) return t("expToday");
   if(left === 1) return t("expTomorrow");
   return t("expLeft", left);
+}
+function expByCompany(list){
+  const byCo = new Map();
+  list.forEach(x => { const k = foldArabic(x.company) || x.company; if(!byCo.has(k)) byCo.set(k, { name:x.company, items:[] }); byCo.get(k).items.push(x); });
+  const groups = [...byCo.values()].sort((a,b) => b.items.length - a.items.length || Math.min(...a.items.map(x=>x.left)) - Math.min(...b.items.map(x=>x.left)));
+  groups.forEach(gr => gr.items.sort((a,b) => a.left - b.left || a.label.localeCompare(b.label, "ar")));
+  return groups;
 }
 function renderExpiring(){
   const box = document.getElementById("exp-results");
@@ -2078,13 +2121,11 @@ function renderExpiring(){
   document.querySelectorAll(".exp-span").forEach(b => b.classList.toggle("active", Number(b.dataset.span) === expSpan));
   const list = all.filter(x => x.left <= expSpan);
   box.innerHTML = "";
+  document.getElementById("exp-send").style.display = "none";      // nothing listed, nothing to send
   if(!individualsGroups && !vehiclesGroups){ box.innerHTML = `<div class="empty-state">${t("stillLoading")}</div>`; return; }
   if(!list.length){ box.innerHTML = `<div class="empty-state">${t("expNone", expSpan)}</div>`; return; }
-  const byCo = new Map();
-  list.forEach(x => { const k = foldArabic(x.company) || x.company; if(!byCo.has(k)) byCo.set(k, { name:x.company, items:[] }); byCo.get(k).items.push(x); });
-  const groups = [...byCo.values()].sort((a,b) => b.items.length - a.items.length || Math.min(...a.items.map(x=>x.left)) - Math.min(...b.items.map(x=>x.left)));
-  groups.forEach(gr => {
-    gr.items.sort((a,b) => a.left - b.left || a.label.localeCompare(b.label, "ar"));
+  document.getElementById("exp-send").style.display = "";
+  expByCompany(list).forEach(gr => {
     const card = document.createElement("div");
     card.className = "person-card exp-co";
     card.innerHTML = `<div class="exp-co-head"><span class="exp-co-name">${disp(gr.name)}</span><span class="exp-co-n">${gr.items.length}</span></div>` +
@@ -2109,6 +2150,30 @@ function expBadge(){
   b.textContent = n > 99 ? "99+" : String(n);
   b.style.display = n ? "" : "none";
 }
+/* THE LIST BY WHATSAPP (29 December 2026): the list as it stands on the page — the days picked, by company — written as a message and handed
+   to WhatsApp on this phone, which asks who it goes to. «whatsapp://» and not wa.me: the names go from one app to the other and into no
+   web address. No national ids in it. */
+function expMessage(){
+  const list = expiringItems().filter(x => x.left <= expSpan);
+  const day = d => `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()}`;
+  const parts = [`*${t("expMsg", expSpan)}*`, `${day(new Date())} — ${t("expMsgN", list.length)}`];
+  expByCompany(list).forEach(gr => {
+    parts.push("", `*${gr.name}* (${gr.items.length})`);
+    gr.items.forEach((x, i) => parts.push(`${i + 1}. ${x.label} — ${day(x.end)} (${expDayWord(x.left)})`));
+  });
+  return parts.join("\n");
+}
+function expSend(btn){
+  const words = expMessage();
+  let gone = false;
+  const left = () => { gone = true; };
+  window.addEventListener("blur", left); document.addEventListener("visibilitychange", left);
+  location.href = "whatsapp://send?text=" + encodeURIComponent(words);
+  setTimeout(() => {
+    window.removeEventListener("blur", left); document.removeEventListener("visibilitychange", left);
+    if(!gone) copyText(words).then(ok => copyTip(btn, t(ok ? "expNoWa" : "expNoWa2"), !ok));      // no WhatsApp here: the list is copied instead
+  }, 2000);
+}
 var expShown = false;
 function expShow(on){
   expShown = on;
@@ -2129,6 +2194,7 @@ function expOpen(tab, value){
   runSearch();
 }
 document.getElementById("exp-btn").addEventListener("click", () => expShow(!expShown));
+document.getElementById("exp-send").addEventListener("click", e => expSend(e.currentTarget));
 document.querySelectorAll(".exp-span").forEach(b => b.addEventListener("click", () => { expSpan = Number(b.dataset.span); renderExpiring(); }));
 document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => { if(expShown) expShow(false); }));
 
@@ -2172,7 +2238,7 @@ if(_refreshBtn) _refreshBtn.addEventListener("click", reloadData);
    the fingertip. Taking the class off and reading a width before putting it
    back is what lets a second touch start the ring again. */
 document.addEventListener("pointerdown", e => {
-  const el = e.target.closest(".tab-btn, .occ-chip, .search-go, .refresh-btn, .rc, .recent-x");
+  const el = e.target.closest(".tab-btn, .exp-send, .occ-chip, .search-go, .refresh-btn, .rc, .recent-x");
   if(!el) return;
   const box = el.getBoundingClientRect();
   el.style.setProperty("--rx", (e.clientX - box.left) + "px");
@@ -2201,6 +2267,36 @@ if("serviceWorker" in navigator){
     navigator.serviceWorker.register("../service-worker.js").then(reg => reg.update()).catch(()=>{});
   });
 }
+
+/* A TOUCH COPIES IT (29 December 2026): whatever carries data-copy — a code, a national id — goes to the clipboard, and a word above it says
+   so. The old way of copying first: the app's WebView refuses the new one on some phones. */
+function copyText(v){
+  const a = document.createElement("textarea"), had = document.activeElement;
+  a.value = v; a.readOnly = true; a.setAttribute("inputmode", "none");
+  a.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+  document.body.appendChild(a);
+  a.focus({ preventScroll:true }); a.setSelectionRange(0, v.length);
+  let ok = false;
+  try{ ok = document.execCommand("copy"); }catch(e){}
+  a.remove();
+  if(had && had !== document.body && had.focus && !/^(INPUT|TEXTAREA)$/.test(had.tagName)) had.focus({ preventScroll:true });
+  if(ok) return Promise.resolve(true);
+  try{ return navigator.clipboard.writeText(v).then(() => true, () => false); }catch(e){ return Promise.resolve(false); }
+}
+function copyTip(el, words, bad){
+  document.querySelectorAll(".cp-tip").forEach(x => x.remove());
+  const r = el.getBoundingClientRect(), tip = document.createElement("div");
+  tip.className = "cp-tip" + (bad ? " no" : ""); tip.setAttribute("role", "status"); tip.textContent = words;
+  tip.style.left = (r.left + r.width / 2) + "px"; tip.style.top = Math.max(40, r.top - 6) + "px";
+  document.body.appendChild(tip);
+  setTimeout(() => tip.remove(), 1500);
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest("[data-copy]");
+  if(!el) return;
+  const en = /^en/i.test(document.documentElement.lang || "");
+  copyText(el.getAttribute("data-copy")).then(ok => copyTip(el, ok ? (en ? "Copied" : "اتنسخ") : (en ? "Could not copy" : "ماتنسخش"), !ok));
+});
 
 /* «حاصل على كارت» (asked for, 6 November 2026: «ممكن تخلى حاصل على كارت تظهر فى التطبيق التانى برضو»): on the card of a man or a vehicle
    with one of NCM SYSTEM's printed permit cards handed over to it and not taken back. Every slot drawn with data-hc ("ind:<id>" ·
