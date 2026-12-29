@@ -1359,6 +1359,7 @@ async function leftRead(){
   here.forEach(id => gone.delete(id));          // left once and came back: he is here
   leftIds = gone;
   try{ localStorage.setItem(LEFT_KEEP, JSON.stringify([...gone])); }catch(e){}
+  if(individualsGroups){ expBadge(); if(expShown) renderExpiring(); }      // the sheet was in first, counted with the copy of last time: the bell again
 }
 function leftReady(){
   let kept = null;
