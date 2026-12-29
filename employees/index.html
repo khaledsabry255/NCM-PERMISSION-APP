@@ -717,6 +717,7 @@ const I18N = {
     searchResults:'نتائج البحث', bannedList:'قائمة الممنوعين', expiringList:'تصاريح قرب الانتهاء',
     byJob:'الأقسام', jobList:'وظيفة', noJob:'بدون وظيفة مسجلة', noDept:'بدون قسم', noCollar:'بدون تصنيف', none:'لا يوجد',
     listActive:'الموظفون الموجودون', listResigned:'الاستقالات',
+    noneHere:'لا يوجد في الموجودين', leftHid:'استقالات بنفس البحث: %1',
     noMatch:'لم يتم العثور على موظف مطابق', noMatchHint:'تأكد من الكود أو الرقم القومي أو الاسم',
     cutHead:'دول أول %1 من %2 موظف مطابق', cutHint:'كمّل الاسم أو ابحث بالكود أو بالرقم القومي',
     loadFail:'تعذر تحميل البيانات', loadFailHint:'تحقق من الاتصال بالإنترنت وحاول مرة أخرى', retry:'إعادة المحاولة',
@@ -753,6 +754,7 @@ const I18N = {
     searchResults:'Search Results', bannedList:'Banned List', expiringList:'Permits Expiring Soon',
     byJob:'Departments', jobList:'Job', noJob:'No job recorded', noDept:'No department', noCollar:'Unclassified', none:'None',
     listActive:'Active employees', listResigned:'Resignations',
+    noneHere:'No one present matches', leftHid:'Resigned with the same search: %1',
     noMatch:'No matching employee found', noMatchHint:'Check the code, national ID or name',
     cutHead:'These are the first %1 of %2 matching employees', cutHint:'type more of the name, or search by code or national ID',
     loadFail:'Could not load data', loadFailHint:'Check your internet connection and try again', retry:'Try again',
@@ -1718,6 +1720,13 @@ function friendlyFail(err, myToken){
   renderError();
 }
 
+/* ONLY WHO IS STILL HERE (29 December 2026: «ميظهرش غير الاشخاص الموجودين الا لو بحثت بالكود كامل او الرقم القومى كامل او الاسم كامل
+   بالظبط»). A part of a name finds present staff alone; whoever left is found by his whole code, his whole id, or his whole name. The
+   letters that are written more than one way are the same letter here too, and spaces do not count. The same rule is in permits/ and multi/. */
+function wholeName(s){
+  return String(s || '').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/[ىئ]/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و')
+    .replace(/[,()"'\s]+/g,'').toLowerCase();
+}
 async function runSearch(term){
   const myToken = ++token;
   const raw = sanitize(term);
@@ -1728,6 +1737,7 @@ async function runSearch(term){
     // The count comes back with the rows, so the page can say how many were
     // left out rather than quietly showing the first thirty as if they were all.
     let query = sb.from('employees').select(FIELDS, { count: 'exact' });
+    const byName = !isNumericTerm(raw);
 
     if(isNumericTerm(raw)){
       const d = digitsOnly(raw);
@@ -1740,17 +1750,24 @@ async function runSearch(term){
       query = query.or('full_name.ilike.' + pat + ',full_name_en.ilike.' + pat);
     }
 
-    const { data, error, count } = await query.limit(MAX_RESULTS);
+    // a name is read whole and thinned here: cut to thirty first, those who left would take the places of those who are here
+    const { data, error, count } = await query.limit(byName ? 1000 : MAX_RESULTS);
     if(myToken !== token) return;              // a newer search already ran
     if(error) return friendlyFail(error, myToken);
 
-    const rows = dedupe(data);
+    let rows = dedupe(data), total = count, left = 0;
+    if(byName){
+      const whole = wholeName(raw), all = rows;
+      rows = all.filter(r => !isResigned(r) || wholeName(r.full_name) === whole || wholeName(r.full_name_en) === whole);
+      left = all.length - rows.length; total = rows.length; rows = rows.slice(0, MAX_RESULTS);
+    }
     enterSearch();
+    if(!rows.length && left){ renderEmpty(t('noneHere'), t('leftHid').replace('%1', left)); return; }
     if(!rows.length){
       renderEmpty(t('noMatch'), t('noMatchHint'));
       return;
     }
-    renderList(rows, rows.length > 1 ? t('searchResults') : '', '', count);
+    renderList(rows, rows.length > 1 ? t('searchResults') : '', '', total);
   }catch(err){ friendlyFail(err, myToken); }
 }
 

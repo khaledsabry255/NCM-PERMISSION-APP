@@ -780,6 +780,7 @@ const I18N = {
     stillLoading:"البيانات لسه بتحمّل، استنى ثانية وجرّب تاني.",
     hintInd:"ابحث بالرقم القومى أو الاسم لعرض سجل التصريح",
     hintVeh:"ابحث برقم اللوحة لعرض سجل التصريح",
+    noneHere:n=>`لا يوجد في الموجودين<br>استقالات بنفس البحث: ${n}`,
     noResultInd:q=>`مفيش نتيجة مطابقة لـ <b>${q}</b>. تأكد إن الرقم القومى أو الاسم مكتوب زي ما هو بالظبط في الشيت.`,
     noResultVeh:q=>`مفيش نتيجة مطابقة لرقم السيارة <b>${q}</b>. تأكد إنه مكتوب زي ما هو بالظبط في الشيت.`,
     noPlateContains:q=>`مفيش أي سيارة رقمها فيه <b>${q}</b>.`,
@@ -830,6 +831,7 @@ const I18N = {
     stillLoading:"Data is still loading — wait a moment and try again.",
     hintInd:"Search by national ID or name to view the permit record",
     hintVeh:"Search by plate number to view the permit record",
+    noneHere:n=>`No one present matches<br>Resigned with the same search: ${n}`,
     noResultInd:q=>`No match found for <b>${q}</b>. Make sure the national ID or name is written exactly as it appears in the sheet.`,
     noResultVeh:q=>`No match found for plate <b>${q}</b>. Make sure it is written exactly as it appears in the sheet.`,
     noPlateContains:q=>`No vehicle has a plate containing <b>${q}</b>.`,
@@ -1303,9 +1305,40 @@ let indAseColumns = [];
 // Fixed column order in "تصاريح أفراد": م, م, الاسم, الوظيفة, الرقم القومى, العنوان, ملاحظات, المرسل, تصريح, Mali Day
 const IND_COL = { NAME:2, JOB:3, ID:4, ADDR:5, NOTE:6, SENDER:7, PERMIT:8, DAY:9, MAIL_TYPE:10, LETTER:11 };
 
+/* ONLY WHO IS STILL HERE (29 December 2026: «ميظهرش غير الاشخاص الموجودين الا لو بحثت بالكود كامل او الرقم القومى كامل او الاسم كامل
+   بالظبط»). The sheet does not say who left; the employees' table does. The ids of those who resigned are read from it, and a part of a
+   name does not find them — a whole id or a whole name does. Whoever is not an employee at all is found as before: nothing says he left.
+   What was read last is kept on this phone and used at once (wiped with the lock, like everything named «ncm_sheet:»); with nothing kept
+   and no answer, nobody is hidden. */
+const LEFT_KEEP = "ncm_sheet:@left";
+let leftIds = new Set();
+async function leftRead(){
+  const here = new Set(), gone = new Set();
+  for(let from = 0; ; from += 1000){
+    const r = await gatePost({ action:"rest", path:"/rest/v1/employees?select=national_id,resignation_end_date&order=id.asc&offset=" + from + "&limit=1000", headers:{ accept:"application/json" } });
+    const part = r.ok ? await r.json() : null;
+    if(!Array.isArray(part)) return;
+    part.forEach(e => { const id = digitsOnly(e.national_id); if(id) (String(e.resignation_end_date || "").trim() ? gone : here).add(id); });
+    if(part.length < 1000) break;
+  }
+  here.forEach(id => gone.delete(id));          // left once and came back: he is here
+  leftIds = gone;
+  try{ localStorage.setItem(LEFT_KEEP, JSON.stringify([...gone])); }catch(e){}
+}
+function leftReady(){
+  let kept = null;
+  try{ kept = JSON.parse(localStorage.getItem(LEFT_KEEP) || "null"); }catch(e){}
+  const asked = leftRead().catch(() => {});
+  if(!Array.isArray(kept)) return Promise.race([asked, new Promise(r => setTimeout(r, 6000))]);
+  if(!leftIds.size) leftIds = new Set(kept);
+  return Promise.resolve();
+}
+const hasLeft = g => { const id = digitsOnly(g.nationalId); return !!id && leftIds.has(id); };
+
 async function initIndividuals(){
   const statusEl = document.getElementById("ind-status");
   try{
+    const leftAsk = leftReady();
     const tmpAsk = tempRows("ind");       // the temporary sheet, asked for beside the other (10 November 2026)
     const rows = await loadCSVRaw(await tabCsvUrl(INDIVIDUALS_TAB)), tmpRows = await tmpAsk;
     const headerRow = rows[0] || [];
@@ -1346,6 +1379,7 @@ async function initIndividuals(){
       });
     });
 
+    await leftAsk;
     mergeTempInd(tmpRows);     // the temporary permits (10 November 2026) — before the names are keyed, so they are found by name too
 
     // Keyed by the folded name, so the spelling the guard happens to type is
@@ -1576,6 +1610,7 @@ function searchIndividuals(query){
   }
 
   let matches = [];
+  let leftOut = 0;        // found by a part of the name, and no longer here
   let totalFound = 0;     // how many matched in all, when only the first 50 are drawn
   const qDigits = digitsOnly(q);
   if(qDigits.length >= 8){
@@ -1589,7 +1624,8 @@ function searchIndividuals(query){
     }else{
       const found = [];
       individualsGroups.forEach(g=>{
-        if(g.nameFold && g.nameFold.includes(qFold)) found.push(g);
+        if(!g.nameFold || !g.nameFold.includes(qFold)) return;
+        if(hasLeft(g)) leftOut++; else found.push(g);
       });
       if(found.length > 50){ totalFound = found.length; matches = found.slice(0, 50); }
       else matches = found;
@@ -1600,7 +1636,7 @@ function searchIndividuals(query){
     resultsEl.innerHTML = `
       <div class="empty-state">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        ${t("noResultInd", disp(q))}
+        ${leftOut ? t("noneHere", leftOut) : t("noResultInd", disp(q))}
       </div>`;
     return;
   }

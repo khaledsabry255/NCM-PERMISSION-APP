@@ -911,7 +911,7 @@ const I18N = {
     srcEmp:"الموظفين", srcInd:"تصاريح الأفراد", srcVeh:"تصاريح المركبات", stillLoading:"البيانات لسه بتحمّل، استنى ثانية وجرّب تاني.",
     sumAsked:"مطلوب", sumFound:"موجود", sumMiss:"مش موجود", sumDup:"متكرر في القايمة",
     searchLacks:x => x + " مش متحمّل دلوقتي — النتايج دي من غيره، و«مش موجود» مش أكيدة", and:" و",
-    missRow:"مش موجود في الشيت", moreNames:(term, n) => "«" + term + "» — " + n + " كمان",
+    missRow:"مش موجود في الشيت", missHere:n => "لا يوجد في الموجودين — استقالات بنفس البحث: " + n, moreNames:(term, n) => "«" + term + "» — " + n + " كمان",
     moreRow:(term, n) => "«" + term + "» — " + n + " نتيجة كمان",
     cOk:"ساري", cSoon:"قرب الانتهاء", cExpired:"منتهي", cBan:"منع", cRenew:"تجديد", cTemp:"مؤقت",
     cPending:"في انتظار الرد", cUndet:"غير محدد"
@@ -923,7 +923,7 @@ const I18N = {
     srcEmp:"Employees", srcInd:"Individual permits", srcVeh:"Vehicle permits", stillLoading:"Data is still loading — wait a moment and try again.",
     sumAsked:"Asked", sumFound:"Found", sumMiss:"Not found", sumDup:"Repeated in the list",
     searchLacks:x => x + " is not loaded right now — these answers are without it, and a “Not found” is not certain", and:" and ",
-    missRow:"Not in the sheet", moreNames:(term, n) => "“" + term + "” — " + n + " more",
+    missRow:"Not in the sheet", missHere:n => "No one present matches — resigned: " + n, moreNames:(term, n) => "“" + term + "” — " + n + " more",
     moreRow:(term, n) => "“" + term + "” — " + n + " more results",
     cOk:"Valid", cSoon:"Expiring soon", cExpired:"Expired", cBan:"Banned", cRenew:"Renewal", cTemp:"Temporary",
     cPending:"Awaiting response", cUndet:"Undetermined"
@@ -1014,6 +1014,7 @@ function buildEmployees(rows){
     if(!r) return;
     const e = {};
     EMP_FIELDS.forEach(k => { e[k] = clean(r[k]); });
+    e.left = !!clean(r.resignation_end_date);
     e.raw = r;                                                   // the row as the table has it: what the employee card is drawn from
     if(!e.emp_code || seen.has(e.emp_code)) return;
     seen.add(e.emp_code);
@@ -1274,9 +1275,14 @@ function parseTerms(text){
 const capped = all => ({ list: all.slice(0, MULTI_CAP), more: Math.max(0, all.length - MULTI_CAP) });
 // what was typed, a word at a time, folded the way names and plates are folded for matching
 const wordsOf = term => term.split(/\s+/).map(w => foldArabic(w)).filter(Boolean);
+/* ONLY WHO IS STILL HERE (29 December 2026) — the same rule as the other two systems: a part of a name or of an id finds nobody who
+   resigned; a whole code, a whole id or a whole name finds anyone. A man of the sheet who is no employee is found as before. */
+const goneAll = emps => !!(emps && emps.length) && emps.every(e => e.left);
+const goneG = g => goneAll(g.emp);
+const goneE = e => e.per && e.per.emp ? goneAll(e.per.emp) : e.foreign || !e.nid || !M.emp ? e.left : goneAll(M.emp.byNid.get(e.nid));
 function findPeople(term){
   const d = digitsOnly(term), f = foldArabic(term), numeric = /^[\d\s-]+$/.test(term);
-  const hits = [], seenG = new Set(), seenE = new Set();
+  const hits = [], seenG = new Set(), seenE = new Set(), out = new Set();     // out: found by a part, and no longer here
   // a man who is in both sources is one row, not two
   const addG = g => {
     if(seenG.has(g.key)) return;
@@ -1300,8 +1306,8 @@ function findPeople(term){
       const byC = M.emp && M.emp.byCode.get(d);
       if(byC) addE(byC);
       if(d.length >= 5){
-        if(M.ind) M.ind.list.forEach(g => { if(g.nid && g.nid.includes(d)) addG(g); });
-        if(M.emp) M.emp.list.forEach(e => { if(e.nid && e.nid.includes(d)) addE(e); });
+        if(M.ind) M.ind.list.forEach(g => { if(g.nid && g.nid.includes(d)){ if(g.nid !== d && goneG(g)) out.add(g.nid); else addG(g); } });
+        if(M.emp) M.emp.list.forEach(e => { if(e.nid && e.nid.includes(d)){ if(e.nid !== d && goneE(e)) out.add(e.nid); else addE(e); } });
       }
     }
   }else if(f){
@@ -1324,13 +1330,13 @@ function findPeople(term){
       return a === f || b === f || foldArabic(e.national_id) === f ? 0 : a.includes(f) || b.includes(f) ? 1 : hasAll(a) || hasAll(b) ? 2 : 9;
     };
     const found = [];
-    if(M.ind) M.ind.list.forEach(g => { const r = rankG(g); if(r < 9) found.push({ r, name: g.name, add: () => addG(g) }); });
-    if(M.emp) M.emp.list.forEach(e => { const r = rankE(e); if(r < 9) found.push({ r, name: e.full_name, add: () => addE(e) }); });
+    if(M.ind) M.ind.list.forEach(g => { const r = rankG(g); if(r > 0 && r < 9 && goneG(g)) out.add(g.nid); else if(r < 9) found.push({ r, name: g.name, add: () => addG(g) }); });
+    if(M.emp) M.emp.list.forEach(e => { const r = rankE(e); if(r > 0 && r < 9 && goneE(e)) out.add(e.nid || e.emp_code); else if(r < 9) found.push({ r, name: e.full_name, add: () => addE(e) }); });
     found.sort((a, b) => a.r - b.r || foldArabic(a.name).localeCompare(foldArabic(b.name), "ar"));
     found.forEach(x => x.add());
     if(hits.length > NAME_SHOW) return { list: hits.slice(0, NAME_SHOW), more: hits.length - NAME_SHOW, names: true };
   }
-  return capped(hits);
+  return Object.assign(capped(hits), { left: out.size });
 }
 function findVehicles(term){
   if(!M.veh) return capped([]);
@@ -1356,7 +1362,7 @@ function runMulti(){
   let found = 0;
   parsed.terms.forEach((term, i) => {
     const hits = st.mode === "veh" ? findVehicles(term) : findPeople(term);
-    if(!hits.list.length){ rows.push({ n: i + 1, term, miss: true }); return; }
+    if(!hits.list.length){ rows.push({ n: i + 1, term, miss: true, left: hits.left || 0 }); return; }
     found++;
     hits.list.forEach(h => rows.push(Object.assign({ n: i + 1, term }, h)));
     if(hits.more) rows.push({ n: i + 1, term, more: hits.more, names: !!hits.names });
@@ -1446,7 +1452,7 @@ function paintMulti(){
       box.insertAdjacentHTML("beforeend", '<div class="mterm"><span class="mrow-n">' + r.n + '</span><span class="term">' + esc(r.term) + "</span></div>");
       line = r.n;
     }
-    if(r.miss) return box.insertAdjacentHTML("beforeend", '<div class="mrow miss">' + pill("bad", t("missRow")) + "</div>");
+    if(r.miss) return box.insertAdjacentHTML("beforeend", '<div class="mrow miss">' + pill("bad", r.left ? t("missHere", r.left) : t("missRow")) + "</div>");
     if(r.more) return box.insertAdjacentHTML("beforeend", '<div class="mrow more">' + esc(t(r.names ? "moreNames" : "moreRow", r.term, r.more)) + "</div>");
     box.appendChild(hitNode(r, res.mode === "veh"));
   });
