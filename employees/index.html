@@ -1747,7 +1747,9 @@ async function runSearch(term){
     } else {
       const pat = namePattern(raw);
       if(!pat){ if(myToken===token) leaveSearch(); return; }
-      query = query.or('full_name.ilike.' + pat + ',full_name_en.ilike.' + pat);
+      // a passport has letters in it, so it arrives here and not above: looked for whole, never in part (29 December 2026)
+      const pass = raw.replace(/[^A-Za-z0-9]/g, '');
+      query = query.or('full_name.ilike.' + pat + ',full_name_en.ilike.' + pat + (/[0-9]/.test(pass) ? ',national_id.ilike.' + pass : ''));
     }
 
     // a name is read whole and thinned here: cut to thirty first, those who left would take the places of those who are here
@@ -1758,7 +1760,7 @@ async function runSearch(term){
     let rows = dedupe(data), total = count, left = 0;
     if(byName){
       const whole = wholeName(raw), all = rows;
-      rows = all.filter(r => !isResigned(r) || wholeName(r.full_name) === whole || wholeName(r.full_name_en) === whole);
+      rows = all.filter(r => !isResigned(r) || wholeName(r.full_name) === whole || wholeName(r.full_name_en) === whole || wholeName(r.national_id) === whole);
       left = all.length - rows.length; total = rows.length; rows = rows.slice(0, MAX_RESULTS);
     }
     enterSearch();
